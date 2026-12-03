@@ -12,7 +12,8 @@
 .DS_Store
 
 # env
-.env
+# ⚠ .env ถูกเก็บใน repo ตามที่เจ้าของโปรเจกต์ต้องการ (repo ต้องเป็น Private เท่านั้น)
+#   มีรหัสผ่านฐานข้อมูลและ AUTH_SECRET — ห้ามเปลี่ยน repo เป็น Public
 .env*.local
 
 # prisma
@@ -21,5 +22,4 @@
 # typescript
 *.tsbuildinfo
 
-# uploads (ไฟล์ที่ผู้ใช้อัปโหลด)
-/public/uploads
+# uploads: รูปที่อัปโหลดผ่านหลังบ้าน ถูกเก็บใน repo ด้วย (public/uploads)
