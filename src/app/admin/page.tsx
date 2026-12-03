@@ -1,0 +1,145 @@
+import Link from "next/link";
+import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/authz";
+import { thaiDate } from "@/lib/date";
+
+export const dynamic = "force-dynamic";
+
+async function getData() {
+  try {
+    const [news, activities, personnel, documents, eservice, systems, agencies, users, latestNews, latestActivities] =
+      await Promise.all([
+        prisma.news.count(),
+        prisma.activity.count(),
+        prisma.personnel.count(),
+        prisma.document.count(),
+        prisma.eService.count(),
+        prisma.onlineSystem.count(),
+        prisma.agency.count(),
+        prisma.user.count(),
+        prisma.news.findMany({ orderBy: { updatedAt: "desc" }, take: 5, select: { id: true, title: true, publishedAt: true, isActive: true, updatedAt: true } }),
+        prisma.activity.findMany({ orderBy: { updatedAt: "desc" }, take: 5, select: { id: true, title: true, eventDate: true, isActive: true, updatedAt: true } }),
+      ]);
+    return { counts: { news, activities, personnel, documents, eservice, systems, agencies, users }, latestNews, latestActivities };
+  } catch {
+    return {
+      counts: { news: 0, activities: 0, personnel: 0, documents: 0, eservice: 0, systems: 0, agencies: 0, users: 0 },
+      latestNews: [],
+      latestActivities: [],
+    };
+  }
+}
+
+const CARDS = [
+  { key: "news", label: "ข่าวประชาสัมพันธ์", href: "/admin/news", icon: "📰" },
+  { key: "activities", label: "กิจกรรม", href: "/admin/activities", icon: "📷" },
+  { key: "personnel", label: "บุคลากร", href: "/admin/personnel", icon: "👥" },
+  { key: "documents", label: "เอกสาร", href: "/admin/documents", icon: "📄" },
+  { key: "eservice", label: "E-Service", href: "/admin/eservice", icon: "💻" },
+  { key: "systems", label: "ระบบออนไลน์", href: "/admin/systems", icon: "⚙" },
+  { key: "agencies", label: "หน่วยงาน", href: "/admin/agencies", icon: "🏛" },
+] as const;
+
+const QUICK = [
+  { href: "/admin/news/new", label: "เพิ่มข่าว", icon: "📰" },
+  { href: "/admin/activities/new", label: "เพิ่มกิจกรรม", icon: "📷" },
+  { href: "/admin/documents/new", label: "เพิ่มเอกสาร", icon: "📄" },
+  { href: "/admin/personnel/new", label: "เพิ่มบุคลากร", icon: "👥" },
+];
+
+function Status({ on }: { on: boolean }) {
+  return (
+    <span className={`shrink-0 text-[11px] px-2 py-0.5 rounded-full ${on ? "text-green-700 bg-green-50" : "text-slate-500 bg-slate-100"}`}>
+      {on ? "เผยแพร่" : "ซ่อน"}
+    </span>
+  );
+}
+
+export default async function AdminDashboard() {
+  const [{ counts, latestNews, latestActivities }, user] = await Promise.all([getData(), getCurrentUser()]);
+  const isAdmin = user?.role === "ADMIN";
+  const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Bangkok", hour: "numeric" }).format(new Date()));
+  const greet = hour < 12 ? "สวัสดีตอนเช้า" : hour < 17 ? "สวัสดีตอนบ่าย" : "สวัสดีตอนเย็น";
+
+  return (
+    <div className="space-y-8">
+      {/* ทักทาย */}
+      <section className="sp-hero text-white rounded-2xl p-6 sm:p-8 shadow">
+        <p className="text-white/80 text-sm">{greet} · {thaiDate(new Date())}</p>
+        <h1 className="text-2xl font-bold mt-1">{user?.name || user?.email}</h1>
+        <p className="text-white/85 text-sm mt-1">บทบาท: {isAdmin ? "ผู้ดูแลระบบ" : "สมาชิก (เจ้าหน้าที่)"}</p>
+        <div className="flex flex-wrap gap-2 mt-5">
+          {QUICK.map((q) => (
+            <Link key={q.href} href={q.href} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white text-[#b4560c] text-sm font-semibold shadow-sm hover:bg-[#fdf6ec]">
+              <span aria-hidden>{q.icon}</span> + {q.label}
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* จำนวนเนื้อหา */}
+      <section aria-label="สรุปจำนวนเนื้อหา">
+        <h2 className="font-semibold text-slate-800 mb-3">ภาพรวมเนื้อหา</h2>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+          {CARDS.map((c) => (
+            <Link
+              key={c.key}
+              href={c.href}
+              className="group bg-white rounded-xl border border-[#ecdcc6] shadow-sm hover:shadow-md hover:border-[#e06c12] transition p-4 sm:p-5 flex items-center gap-3"
+            >
+              <span aria-hidden className="w-11 h-11 rounded-full bg-[#f6e8d4] grid place-items-center text-xl shrink-0 group-hover:scale-110 transition-transform">{c.icon}</span>
+              <span className="min-w-0">
+                <span className="block text-2xl font-bold text-[#b4560c] leading-none">{counts[c.key]}</span>
+                <span className="block text-sm text-slate-500 mt-1 truncate">{c.label}</span>
+              </span>
+            </Link>
+          ))}
+          {isAdmin && (
+            <Link
+              href="/admin/users"
+              className="group bg-white rounded-xl border border-amber-200 ring-1 ring-amber-100 shadow-sm hover:shadow-md transition p-4 sm:p-5 flex items-center gap-3"
+            >
+              <span aria-hidden className="w-11 h-11 rounded-full bg-amber-100 grid place-items-center text-xl shrink-0">🔑</span>
+              <span>
+                <span className="block text-2xl font-bold text-amber-600 leading-none">{counts.users}</span>
+                <span className="block text-sm text-slate-500 mt-1">สมาชิก</span>
+              </span>
+            </Link>
+          )}
+        </div>
+      </section>
+
+      {/* แก้ไขล่าสุด */}
+      <section className="grid lg:grid-cols-2 gap-6">
+        {[
+          { title: "ข่าวที่แก้ไขล่าสุด", all: "/admin/news", rows: latestNews.map((n) => ({ id: n.id, title: n.title, date: n.publishedAt, on: n.isActive, href: `/admin/news/${n.id}` })) },
+          { title: "กิจกรรมที่แก้ไขล่าสุด", all: "/admin/activities", rows: latestActivities.map((a) => ({ id: a.id, title: a.title, date: a.eventDate, on: a.isActive, href: `/admin/activities/${a.id}` })) },
+        ].map((box) => (
+          <div key={box.title} className="bg-white rounded-xl border border-[#ecdcc6] shadow-sm">
+            <div className="flex items-center justify-between px-5 py-3 border-b border-[#f6e8d4]">
+              <h2 className="font-semibold text-slate-800">{box.title}</h2>
+              <Link href={box.all} className="text-sm text-[#b4560c] hover:underline">ดูทั้งหมด →</Link>
+            </div>
+            {box.rows.length === 0 ? (
+              <p className="px-5 py-8 text-center text-sm text-slate-400">ยังไม่มีรายการ</p>
+            ) : (
+              <ul className="divide-y divide-[#f6e8d4]">
+                {box.rows.map((r) => (
+                  <li key={r.id}>
+                    <Link href={r.href} className="flex items-center gap-3 px-5 py-3 hover:bg-[#fffaf4]">
+                      <span className="flex-1 min-w-0">
+                        <span className="block text-sm text-slate-800 truncate">{r.title}</span>
+                        <span className="block text-xs text-slate-400">{r.date ? thaiDate(r.date, "medium") : "ไม่ระบุวันที่"}</span>
+                      </span>
+                      <Status on={r.on} />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        ))}
+      </section>
+    </div>
+  );
+}

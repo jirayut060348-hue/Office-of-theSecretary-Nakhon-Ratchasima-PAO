@@ -1,0 +1,86 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ===== ธีม: สีประจำองค์กร อบจ.นครราชสีมา (ส้ม / ครีม / น้ำตาลเข้ม) ===== */
+:root {
+  --brand: #e06c12;        /* ส้มประจำองค์กร (สีหลัก) */
+  --brand-deep: #b4560c;
+  --brand-soft: #f0a35a;
+  --ink: #1c1917;          /* น้ำตาลเข้มอมดำ (ตัวอักษร/footer) */
+  --cream: #fdf6ec;        /* ครีม (พื้นรอง) */
+  --cream-deep: #f6e8d4;
+  --bg: #fbf6f1;
+  --gray: #6b6a66;         /* เทาอุ่น (ตัวอักษรรอง) */
+  --border: #ecdcc6;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sarabun), "Sarabun", "Prompt", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* เลื่อนไปยัง #section แล้วไม่ให้หัวข้อถูกแถบเมนู (sticky) บัง */
+section[id] {
+  scroll-margin-top: 5rem;
+}
+
+/* พื้นหลัง hero: ส้มองค์กร + ลวดลายวงกลมจาง ๆ */
+.sp-hero {
+  background:
+    radial-gradient(circle at 85% 20%, rgba(255, 255, 255, 0.14) 0, rgba(255, 255, 255, 0) 38%),
+    radial-gradient(circle at 10% 90%, rgba(255, 255, 255, 0.1) 0, rgba(255, 255, 255, 0) 30%),
+    linear-gradient(135deg, var(--brand-deep) 0%, var(--brand) 100%);
+}
+
+/* พื้นรองรูป (การ์ดที่ไม่มีรูป) */
+.sp-placeholder {
+  background: linear-gradient(135deg, var(--cream) 0%, var(--cream-deep) 100%);
+}
+
+/* โฟกัสคีย์บอร์ดให้เห็นชัด (การเข้าถึง) */
+a:focus-visible,
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--brand-soft);
+  outline-offset: 2px;
+}
+
+/* พื้นหลังโทนส้มองค์กร (ใช้ใน hero/ปุ่มเด่น) */
+.sp-gradient {
+  background: linear-gradient(135deg, var(--brand-deep) 0%, var(--brand) 100%);
+}
+
+/* เส้นใต้หัวข้อหมวด — สีส้มองค์กร */
+.sp-heading::after {
+  content: "";
+  display: block;
+  width: 72px;
+  height: 4px;
+  margin-top: 0.5rem;
+  background: var(--brand);
+  border-radius: 9999px;
+}
+
+/* การ์ด — ขอบบนสีส้มองค์กร */
+.sp-card {
+  @apply bg-white rounded-xl shadow-sm hover:shadow-lg transition-shadow duration-300 overflow-hidden;
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--brand);
+}
+
+/* ปุ่ม/ลิงก์เน้น สีส้ม */
+.sp-accent {
+  background: var(--brand);
+  color: #fff;
+}
+.sp-accent:hover {
+  background: var(--brand-deep);
+}

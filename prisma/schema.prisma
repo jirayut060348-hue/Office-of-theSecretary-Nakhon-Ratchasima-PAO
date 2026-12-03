@@ -1,0 +1,258 @@
+// =====================================================================
+//  Prisma Schema — เว็บไซต์สำนักปลัด อบจ.นครราชสีมา (จำลองจาก sp.koratpao.go.th)
+//  ฐานข้อมูล: PostgreSQL | รองรับ 2 ภาษา (ไทย/อังกฤษ)
+// =====================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------
+// ผู้ดูแลระบบ (ใช้ล็อกอินเข้าหลังบ้าน /login)
+// ---------------------------------------------------------------------
+model User {
+  id           String   @id @default(cuid())
+  username     String?  @unique            // ชื่อผู้ใช้สำหรับล็อกอิน (ตัวพิมพ์เล็ก) — ล็อกอินด้วยอีเมลก็ได้
+  email        String   @unique
+  name         String?
+  passwordHash String
+  role         Role     @default(EDITOR)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  news       News[]
+  activities Activity[]
+}
+
+enum Role {
+  ADMIN
+  EDITOR
+}
+
+// ---------------------------------------------------------------------
+// ข่าวประชาสัมพันธ์
+// ---------------------------------------------------------------------
+model News {
+  id         String   @id @default(cuid())
+  title      String                       // หัวข้อ (ไทย)
+  titleEn    String?                      // หัวข้อ (อังกฤษ)
+  content    String                       // เนื้อหา (ไทย)
+  contentEn  String?                      // เนื้อหา (อังกฤษ)
+  imageUrl   String?                      // รูปหลัก
+  publishedAt DateTime @default(now())    // วันที่เผยแพร่
+  isActive   Boolean  @default(true)      // แสดง/ซ่อน
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  authorId   String?
+  author     User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  images     NewsImage[]                  // แกลเลอรีรูปหลายรูป (รูปแรก = imageUrl/รูปปก)
+
+  @@index([isActive, publishedAt])
+}
+
+model NewsImage {
+  id         String   @id @default(cuid())
+  imageUrl   String
+  sortOrder  Int      @default(0)
+  newsId     String
+  news       News     @relation(fields: [newsId], references: [id], onDelete: Cascade)
+
+  @@index([newsId, sortOrder])
+}
+
+// ---------------------------------------------------------------------
+// กิจกรรม
+// ---------------------------------------------------------------------
+model Activity {
+  id           String   @id @default(cuid())
+  title        String
+  titleEn      String?
+  description  String                     // เนื้อหา (ตรงกับเว็บจริง)
+  descriptionEn String?
+  location     String?                    // สถานที่จัดกิจกรรม (แสดง 📍)
+  imageUrl     String?                    // รูปปก (thumbnail)
+  eventDate    DateTime?                  // วันที่จัดกิจกรรม
+  isActive     Boolean  @default(true)
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  authorId     String?
+  author       User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  images       ActivityImage[]            // แกลเลอรีรูปหลายรูป
+
+  @@index([isActive, eventDate])
+}
+
+model ActivityImage {
+  id         String   @id @default(cuid())
+  imageUrl   String
+  sortOrder  Int      @default(0)
+  activityId String
+  activity   Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+}
+
+// ---------------------------------------------------------------------
+// ระบบสารสนเทศ Online (ลิงก์ไปยังระบบต่าง ๆ)
+// ---------------------------------------------------------------------
+model OnlineSystem {
+  id         String   @id @default(cuid())
+  name       String
+  nameEn     String?
+  iconUrl    String?                      // ไอคอน/โลโก้ระบบ
+  systemUrl  String                       // URL ปลายทาง
+  isActive   Boolean  @default(true)
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([isActive, sortOrder])
+}
+
+// ---------------------------------------------------------------------
+// หน่วยงานที่เกี่ยวข้อง (ลิงก์ไปเว็บหน่วยงานอื่น)
+// ---------------------------------------------------------------------
+model Agency {
+  id         String   @id @default(cuid())
+  name       String
+  nameEn     String?
+  imageUrl   String?                      // โลโก้หน่วยงาน
+  websiteUrl String
+  isActive   Boolean  @default(true)
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([isActive, sortOrder])
+}
+
+// ---------------------------------------------------------------------
+// ป๊อปอัพประกาศ (แสดงตอนเปิดหน้าแรก)
+// ---------------------------------------------------------------------
+model Popup {
+  id         String   @id @default(cuid())
+  title      String?
+  imageUrl   String
+  linkUrl    String?
+  isEnabled  Boolean  @default(false)
+  startAt    DateTime?
+  endAt      DateTime?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+// ---------------------------------------------------------------------
+// เมนูนำทาง (Navbar) — จัดการเมนูได้จากหลังบ้าน
+// ---------------------------------------------------------------------
+model MenuItem {
+  id         String   @id @default(cuid())
+  label      String
+  labelEn    String?
+  url        String
+  sortOrder  Int      @default(0)
+  isActive   Boolean  @default(true)
+  parentId   String?
+  parent     MenuItem?  @relation("MenuTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children   MenuItem[] @relation("MenuTree")
+}
+
+// ---------------------------------------------------------------------
+// ทำเนียบบุคลากร (แยกตามฝ่าย)
+// ---------------------------------------------------------------------
+model Personnel {
+  id          String   @id @default(cuid())
+  name        String                        // ชื่อ-สกุล (ไทย)
+  nameEn      String?                       // ชื่อ-สกุล (อังกฤษ)
+  position    String                        // ตำแหน่ง (ไทย)
+  positionEn  String?                       // ตำแหน่ง (อังกฤษ)
+  department  String                        // ฝ่าย เช่น "ฝ่ายบริหารงานทั่วไป"
+  photoUrl    String?                       // รูปบุคลากร
+  isLead      Boolean  @default(false)      // เป็นหัวหน้าสำนักปลัด (แสดงบนสุด)
+  isActive    Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isActive, department, sortOrder])
+}
+
+// ---------------------------------------------------------------------
+// เอกสารดาวน์โหลด
+// ---------------------------------------------------------------------
+model Document {
+  id          String   @id @default(cuid())
+  title       String                        // ชื่อเอกสาร (ไทย)
+  titleEn     String?
+  category    String                        // หมวด เช่น "แผนงาน" "รายงาน" "แบบฟอร์ม"
+  fileUrl     String                        // ไฟล์เอกสาร
+  fileType    String   @default("PDF")      // ประเภทไฟล์: PDF / DOCX / XLSX
+  fileSize    String?                        // ขนาดไฟล์ (ข้อความ เช่น "2.4 MB")
+  publishedAt DateTime @default(now())
+  isActive    Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isActive, category, publishedAt])
+}
+
+// ---------------------------------------------------------------------
+// E-Service บริการออนไลน์
+// ---------------------------------------------------------------------
+model EService {
+  id            String   @id @default(cuid())
+  title         String                       // ชื่อบริการ (ไทย)
+  titleEn       String?
+  description   String                       // คำอธิบายสั้น (ไทย)
+  descriptionEn String?
+  icon          String   @default("💻")      // อิโมจิไอคอน
+  serviceUrl    String                       // URL ปลายทางของบริการ
+  isActive      Boolean  @default(true)
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([isActive, sortOrder])
+}
+
+// ---------------------------------------------------------------------
+// ตั้งค่าเว็บไซต์/ธีม + ข้อมูลติดต่อ (มีแถวเดียว singleton)
+// ---------------------------------------------------------------------
+model SiteSetting {
+  id             String  @id @default(cuid())
+  siteName       String  @default("สำนักปลัดองค์การบริหารส่วนจังหวัดนครราชสีมา")
+  siteNameEn     String? @default("Office of the Secretary, Nakhon Ratchasima PAO")
+  description    String?
+  logoUrl        String?
+  faviconUrl     String?
+  theme          String  @default("blue-modern")
+  primaryColor   String  @default("#1e40af")
+
+  // ติดต่อเรา
+  address        String?
+  phone          String?
+  email          String?
+  facebookUrl    String?
+  mapEmbedUrl    String?                  // iframe Google Maps
+  officeHours    String?                  // เวลาทำการ เช่น "จันทร์–ศุกร์ 08:30–16:30 น."
+
+  // ตัวเลขสถิติหน้าแรก: [{ "value": "32", "label": "อำเภอ" }, ...]
+  stats          Json?
+
+  // ท้ายเว็บ + นโยบาย
+  footerCredit   String?                  // เช่น "พัฒนาโดย ฝ่าย..."
+  privacyPolicy  String?                  // นโยบายความเป็นส่วนตัว (ข้อความยาว)
+  termsOfService String?                  // เงื่อนไขการใช้งาน (ข้อความยาว)
+
+  updatedAt      DateTime @updatedAt
+}

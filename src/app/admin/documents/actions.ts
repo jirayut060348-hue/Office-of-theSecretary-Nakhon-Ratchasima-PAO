@@ -1,0 +1,50 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { prisma } from "@/lib/prisma";
+import { assertAuth } from "@/lib/authz";
+import { readUrl } from "@/lib/url";
+import { runAction, type ActionResult } from "@/lib/action";
+
+export async function saveDocument(formData: FormData): Promise<ActionResult> {
+  return runAction(async () => {
+    await assertAuth();
+    const id = String(formData.get("id") || "");
+    const dateRaw = String(formData.get("publishedAt") || "").trim();
+    const data = {
+      title: String(formData.get("title") || "").trim(),
+      titleEn: String(formData.get("titleEn") || "").trim() || null,
+      category: String(formData.get("category") || "").trim(),
+      fileUrl: readUrl(formData, "fileUrl", "URL ไฟล์เอกสาร", { required: true })!,
+      fileType: String(formData.get("fileType") || "PDF").trim() || "PDF",
+      fileSize: String(formData.get("fileSize") || "").trim() || null,
+      publishedAt: dateRaw ? new Date(dateRaw) : new Date(),
+      sortOrder: Number(formData.get("sortOrder") || 0),
+      isActive: formData.get("isActive") === "on",
+    };
+    if (!data.title || !data.category || !data.fileUrl)
+      throw new Error("กรุณากรอกชื่อเอกสาร หมวด และไฟล์");
+    if (isNaN(data.publishedAt.getTime())) throw new Error("วันที่เผยแพร่ไม่ถูกต้อง");
+    if (!Number.isInteger(data.sortOrder)) throw new Error("ลำดับการแสดงต้องเป็นตัวเลขจำนวนเต็ม");
+
+    if (id) await prisma.document.update({ where: { id }, data });
+    else await prisma.document.create({ data });
+
+    revalidatePath("/admin/documents");
+    revalidatePath("/documents");
+    redirect("/admin/documents");
+  });
+}
+
+export async function deleteDocument(formData: FormData): Promise<ActionResult> {
+  return runAction(async () => {
+    await assertAuth();
+    const id = String(formData.get("id") || "");
+    if (id) {
+      await prisma.document.delete({ where: { id } });
+      revalidatePath("/admin/documents");
+      revalidatePath("/documents");
+    }
+  });
+}
