@@ -8,7 +8,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 const REMEMBER_KEY = "sp-remember-username";
 
 const input =
-  "w-full pl-10 pr-3 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#e06c12] focus:border-[#e06c12]";
+  "w-full pl-10 pr-3 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand";
 
 /** อนุญาตให้กลับไปเฉพาะหน้าในเว็บเดียวกัน (กัน open redirect) */
 function safeCallback(url: string | null): string {
@@ -111,7 +111,7 @@ function LoginForm() {
           <button
             type="button"
             onClick={() => setShowPw((v) => !v)}
-            className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-slate-500 hover:text-[#b4560c] px-2 py-1"
+            className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-slate-500 hover:text-brand-deep px-2 py-1"
             aria-label={showPw ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน"}
           >
             {showPw ? "ซ่อน" : "แสดง"}
@@ -124,7 +124,7 @@ function LoginForm() {
           type="checkbox"
           checked={remember}
           onChange={(e) => setRemember(e.target.checked)}
-          className="w-4 h-4 accent-[#e06c12]"
+          className="w-4 h-4 accent-brand"
         />
         จำชื่อผู้ใช้
       </label>

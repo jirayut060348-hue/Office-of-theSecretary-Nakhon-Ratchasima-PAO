@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { THAI_MONTHS } from "@/lib/date";
+import { DICTS, displayYear, monthNames, type Lang } from "@/lib/i18n";
 
 /**
  * ตัวกรองตาม วัน / เดือน / ปี (ปีแสดงเป็น พ.ศ.) + ช่องค้นหา — ใช้ร่วมกันหน้าข่าวและหน้ากิจกรรม
@@ -16,13 +16,16 @@ export default function DateFilter({
   initial,
   searchLabel = "ค้นหาหัวข้อ",
   ariaLabel = "ค้นหา",
+  lang = "th",
 }: {
   basePath: string; // เช่น "/news" หรือ "/activities"
   years: number[]; // ปี ค.ศ. ที่มีข้อมูล (เรียงใหม่ → เก่า)
   initial: { y?: number; m?: number; d?: number; q?: string };
   searchLabel?: string;
   ariaLabel?: string;
+  lang?: Lang;
 }) {
+  const t = DICTS[lang];
   const router = useRouter();
   const [y, setY] = useState(initial.y ? String(initial.y) : "");
   const [m, setM] = useState(initial.m ? String(initial.m) : "");
@@ -49,7 +52,7 @@ export default function DateFilter({
   }
 
   const select =
-    "w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#e06c12] disabled:bg-slate-100 disabled:text-slate-400";
+    "w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand disabled:bg-slate-100 disabled:text-slate-400";
   const hasFilter = !!(y || q);
 
   return (
@@ -66,47 +69,47 @@ export default function DateFilter({
             id="filter-q"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="พิมพ์คำค้น แล้วกด Enter"
+            placeholder={t.filterPlaceholder}
             className={select}
           />
         </div>
         <div className="sm:col-span-2">
-          <label htmlFor="filter-d" className="block text-xs font-medium text-slate-500 mb-1">วัน</label>
+          <label htmlFor="filter-d" className="block text-xs font-medium text-slate-500 mb-1">{t.filterDay}</label>
           <select id="filter-d" value={d} disabled={!m} onChange={(e) => go({ d: e.target.value })} className={select}>
-            <option value="">ทุกวัน</option>
+            <option value="">{t.filterAllDays}</option>
             {Array.from({ length: daysInMonth }, (_, i) => i + 1).map((n) => (
               <option key={n} value={n}>{n}</option>
             ))}
           </select>
         </div>
         <div className="sm:col-span-3">
-          <label htmlFor="filter-m" className="block text-xs font-medium text-slate-500 mb-1">เดือน</label>
+          <label htmlFor="filter-m" className="block text-xs font-medium text-slate-500 mb-1">{t.filterMonth}</label>
           <select id="filter-m" value={m} disabled={!y} onChange={(e) => go({ m: e.target.value })} className={select}>
-            <option value="">ทุกเดือน</option>
-            {THAI_MONTHS.map((name, i) => (
+            <option value="">{t.filterAllMonths}</option>
+            {monthNames(lang).map((name, i) => (
               <option key={name} value={i + 1}>{name}</option>
             ))}
           </select>
         </div>
         <div className="sm:col-span-3">
-          <label htmlFor="filter-y" className="block text-xs font-medium text-slate-500 mb-1">ปี (พ.ศ.)</label>
+          <label htmlFor="filter-y" className="block text-xs font-medium text-slate-500 mb-1">{t.filterYear}</label>
           <select id="filter-y" value={y} onChange={(e) => go({ y: e.target.value })} className={select}>
-            <option value="">ทุกปี</option>
+            <option value="">{t.filterAllYears}</option>
             {years.map((yr) => (
-              <option key={yr} value={yr}>{yr + 543}</option>
+              <option key={yr} value={yr}>{displayYear(yr, lang)}</option>
             ))}
           </select>
         </div>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 mt-3">
-        <p className="text-xs text-slate-400">เลือกปีก่อน แล้วจึงเลือกเดือนและวันได้ ผลลัพธ์จะแสดงทันที</p>
+        <p className="text-xs text-slate-400">{t.filterHint}</p>
         {hasFilter && (
           <button
             type="button"
             onClick={() => { setQ(""); go({ y: "", m: "", d: "", q: "" }); }}
-            className="text-sm text-[#b4560c] hover:underline"
+            className="text-sm text-brand-deep hover:underline"
           >
-            ✕ ล้างตัวกรอง
+            ✕ {t.filterClear}
           </button>
         )}
       </div>

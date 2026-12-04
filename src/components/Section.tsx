@@ -25,7 +25,7 @@ export default function Section({
           {moreHref && (
             <Link
               href={moreHref}
-              className="shrink-0 text-sm font-semibold text-[#b4560c] hover:text-[#e06c12] hover:underline"
+              className="shrink-0 text-sm font-semibold text-brand-deep hover:text-brand hover:underline"
             >
               {moreLabel} →
             </Link>

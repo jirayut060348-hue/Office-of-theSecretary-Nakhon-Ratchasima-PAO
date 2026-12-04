@@ -14,11 +14,11 @@ type System = {
 };
 
 const input =
-  "w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#e06c12] focus:border-[#e06c12]";
+  "w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand";
 
 export default function SystemForm({ system }: { system?: System }) {
   return (
-    <ActionForm action={saveSystem} className="bg-white rounded-xl border border-[#ecdcc6] shadow-sm p-6 max-w-2xl space-y-4">
+    <ActionForm action={saveSystem} className="bg-white rounded-xl border border-line shadow-sm p-6 max-w-2xl space-y-4">
       {system && <input type="hidden" name="id" value={system.id} />}
 
       <div>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { signOut } from "@/auth";
 import { requireUserPage } from "@/lib/authz";
 import AdminNav from "@/components/admin/AdminNav";
+import { getLayoutData } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "ระบบจัดการเว็บไซต์ | สำนักปลัด อบจ.นครราชสีมา",
@@ -13,6 +14,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   // อ่านผู้ใช้จาก DB — ถูกปิด/ลบ → เด้งไป /login, สิทธิ์ใช้ค่าล่าสุดเสมอ
   const user = await requireUserPage();
   const isAdmin = user.role === "ADMIN";
+  const { logo } = await getLayoutData();
 
   const signOutForm = (
     <form
@@ -28,21 +30,22 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   );
 
   return (
-    <div className="min-h-screen flex bg-[#fbf6f1]">
+    <div className="min-h-screen flex bg-page">
       <AdminNav
         isAdmin={isAdmin}
         userName={user.name || user.email}
         userLine={user.email}
         signOutSlot={signOutForm}
+        logo={logo}
       />
 
       {/* เนื้อหา */}
       <div className="flex-1 min-w-0 flex flex-col pt-14 lg:pt-0">
-        <header className="hidden lg:flex bg-white border-b border-[#ecdcc6] px-8 py-3 items-center justify-between">
+        <header className="hidden lg:flex bg-white border-b border-line px-8 py-3 items-center justify-between">
           <span className="text-sm text-slate-500">
             สวัสดี <strong className="text-slate-700">{user.name || user.email}</strong>
           </span>
-          <Link href="/" target="_blank" className="text-sm font-medium text-[#b4560c] hover:underline">
+          <Link href="/" target="_blank" className="text-sm font-medium text-brand-deep hover:underline">
             ดูเว็บไซต์ ↗
           </Link>
         </header>

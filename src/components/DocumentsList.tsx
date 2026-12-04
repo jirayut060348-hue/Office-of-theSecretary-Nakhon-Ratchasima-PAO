@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { safeHref } from "@/lib/url";
+import { formatDate, type Lang } from "@/lib/i18n";
 
 export type Doc = {
   id: string;
@@ -19,15 +20,9 @@ const TYPE_COLOR: Record<string, string> = {
   XLSX: "bg-[#1e8449]",
 };
 
-function thaiDate(iso: string) {
-  try {
-    return new Intl.DateTimeFormat("th-TH", { dateStyle: "medium" }).format(new Date(iso));
-  } catch {
-    return "";
-  }
-}
+type Labels = { all: string; notFound: string; category: string; download: string };
 
-export default function DocumentsList({ docs }: { docs: Doc[] }) {
+export default function DocumentsList({ docs, lang, labels }: { docs: Doc[]; lang: Lang; labels: Labels }) {
   const categories = useMemo(() => {
     const set: string[] = [];
     docs.forEach((d) => { if (!set.includes(d.category)) set.push(d.category); });
@@ -40,21 +35,21 @@ export default function DocumentsList({ docs }: { docs: Doc[] }) {
   const chip = (sel: boolean) =>
     `px-4 py-1.5 rounded-full text-sm font-medium border transition-colors ${
       sel
-        ? "bg-[#e06c12] text-white border-[#e06c12]"
-        : "bg-white text-slate-500 border-slate-200 hover:border-[#e06c12] hover:text-[#b4560c]"
+        ? "bg-brand text-white border-brand"
+        : "bg-white text-slate-500 border-slate-200 hover:border-brand hover:text-brand-deep"
     }`;
 
   return (
     <div>
       <div className="flex flex-wrap gap-2 mb-6">
-        <button onClick={() => setActive("all")} className={chip(active === "all")}>ทั้งหมด</button>
+        <button onClick={() => setActive("all")} className={chip(active === "all")}>{labels.all}</button>
         {categories.map((c) => (
           <button key={c} onClick={() => setActive(c)} className={chip(active === c)}>{c}</button>
         ))}
       </div>
 
       {shown.length === 0 ? (
-        <p className="text-slate-400 py-6">ไม่พบเอกสารในหมวดนี้</p>
+        <p className="text-slate-400 py-6">{labels.notFound}</p>
       ) : (
         <div className="flex flex-col gap-2.5">
           {shown.map((d) => (
@@ -65,18 +60,18 @@ export default function DocumentsList({ docs }: { docs: Doc[] }) {
               <div className="flex-1 min-w-0">
                 <div className="font-semibold text-slate-800 leading-snug">{d.title}</div>
                 <div className="text-xs text-slate-500 mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5">
-                  <span>หมวด: {d.category}</span>
+                  <span>{labels.category}: {d.category}</span>
                   {d.fileSize && <span>• {d.fileSize}</span>}
-                  <span>• {thaiDate(d.publishedAt)}</span>
+                  <span>• {formatDate(d.publishedAt, lang, "medium")}</span>
                 </div>
               </div>
               <a
                 href={safeHref(d.fileUrl)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="shrink-0 w-full sm:w-auto text-center bg-[#f6e8d4] text-[#b4560c] border border-[#ecdcc6] rounded-lg px-4 py-2 text-sm font-semibold hover:bg-[#e06c12] hover:text-white hover:border-[#e06c12] transition-colors"
+                className="shrink-0 w-full sm:w-auto text-center bg-cream-deep text-brand-deep border border-line rounded-lg px-4 py-2 text-sm font-semibold hover:bg-brand hover:text-white hover:border-brand transition-colors"
               >
-                ⬇ ดาวน์โหลด
+                ⬇ {labels.download}
               </a>
             </div>
           ))}

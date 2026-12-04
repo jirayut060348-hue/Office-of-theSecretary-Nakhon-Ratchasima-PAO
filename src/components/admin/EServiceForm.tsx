@@ -15,11 +15,11 @@ type EService = {
 };
 
 const input =
-  "w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#e06c12] focus:border-[#e06c12]";
+  "w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand";
 
 export default function EServiceForm({ service }: { service?: EService }) {
   return (
-    <ActionForm action={saveEService} className="bg-white rounded-xl border border-[#ecdcc6] shadow-sm p-6 max-w-2xl space-y-4">
+    <ActionForm action={saveEService} className="bg-white rounded-xl border border-line shadow-sm p-6 max-w-2xl space-y-4">
       {service && <input type="hidden" name="id" value={service.id} />}
 
       <div className="grid grid-cols-[90px_1fr] gap-4">

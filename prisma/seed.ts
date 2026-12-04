@@ -45,9 +45,8 @@ async function main() {
         siteNameEn: "Office of the Secretary, Nakhon Ratchasima PAO",
         description:
           "เว็บไซต์สำนักปลัดองค์การบริหารส่วนจังหวัดนครราชสีมา (จำลองเพื่อการเรียนรู้)",
-        theme: "blue-modern",
-        primaryColor: "#1e40af",
-        address: "ถนนกำแหงสงคราม ตำบลในเมือง อำเภอเมือง จังหวัดนครราชสีมา 30000",
+        theme: "orange",
+        primaryColor: "#e06c12",        address: "ถนนกำแหงสงคราม ตำบลในเมือง อำเภอเมือง จังหวัดนครราชสีมา 30000",
         phone: "044-000-000",
         email: "contact@sp.koratpao.local",
         facebookUrl: "https://www.facebook.com/",

@@ -9,7 +9,9 @@ export const runtime = "nodejs"; // sharp ต้องใช้ Node runtime
 
 const ALLOWED = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 const MAX_BYTES = 8 * 1024 * 1024; // 8 MB
-const ALLOWED_FOLDERS = ["news", "activities", "systems", "agencies", "settings", "popup", "personnel"];
+const ALLOWED_FOLDERS = ["news", "activities", "systems", "agencies", "settings", "popup", "personnel", "orgchart"];
+// ขนาดสูงสุดหลังย่อ (px) — ผังโครงสร้างมีตัวอักษรเล็ก จึงเก็บละเอียดกว่า
+const MAX_SIDE: Record<string, number> = { orgchart: 3000 };
 
 export async function POST(req: NextRequest) {
   // ต้องล็อกอินก่อน (ตรวจกับ DB — บัญชีที่ถูกปิด/ลบจะอัปโหลดไม่ได้)
@@ -38,8 +40,8 @@ export async function POST(req: NextRequest) {
   // ย่อขนาด + แปลงเป็น WebP (แก้ปัญหารูปหนักแบบต้นฉบับ)
   const optimized = await sharp(buffer)
     .rotate() // แก้ orientation ตาม EXIF
-    .resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true })
-    .webp({ quality: 80 })
+    .resize({ width: MAX_SIDE[folder] ?? 1600, height: MAX_SIDE[folder] ?? 1600, fit: "inside", withoutEnlargement: true })
+    .webp({ quality: folder === "orgchart" ? 88 : 80 })
     .toBuffer();
 
   const filename = `${randomUUID()}.webp`;

@@ -3,7 +3,8 @@ import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getLayoutData } from "@/lib/site";
-import { THAI_MONTHS, thaiDate, thaiDateRange, thaiYearOf } from "@/lib/date";
+import { thaiDateRange, thaiYearOf } from "@/lib/date";
+import { filterText, formatDate, pick } from "@/lib/i18n";
 import { safeHref } from "@/lib/url";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -11,10 +12,10 @@ import DateFilter from "@/components/DateFilter";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "ข่าวประชาสัมพันธ์ | สำนักปลัดองค์การบริหารส่วนจังหวัดนครราชสีมา",
-  description: "ข่าวประชาสัมพันธ์ ประกาศ และความเคลื่อนไหวของสำนักปลัด อบจ.นครราชสีมา",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { name, t } = await getLayoutData();
+  return { title: `${t.news} | ${name}`, description: t.newsDesc };
+}
 
 const PAGE_SIZE = 9;
 
@@ -53,10 +54,18 @@ export default async function NewsListPage({ searchParams }: { searchParams: Sea
   const where: Prisma.NewsWhereInput = {
     isActive: true,
     ...(y ? { publishedAt: thaiDateRange(y, m, d) } : {}),
-    ...(q ? { title: { contains: q, mode: "insensitive" } } : {}),
+    // ค้นหาได้ทั้งหัวข้อภาษาไทยและภาษาอังกฤษ
+    ...(q
+      ? {
+          OR: [
+            { title: { contains: q, mode: "insensitive" } },
+            { titleEn: { contains: q, mode: "insensitive" } },
+          ],
+        }
+      : {}),
   };
 
-  const [{ setting, menus }, years, result] = await Promise.all([
+  const [{ lang, t }, years, result] = await Promise.all([
     getLayoutData(),
     getYears(),
     (async () => {
@@ -78,12 +87,7 @@ export default async function NewsListPage({ searchParams }: { searchParams: Sea
   ]);
 
   const totalPages = Math.max(1, Math.ceil(result.total / PAGE_SIZE));
-
-  // ข้อความสรุปตัวกรอง เช่น "ข่าววันที่ 2 ธันวาคม 2569"
-  let filterLabel = "";
-  if (y && m && d) filterLabel = `วันที่ ${d} ${THAI_MONTHS[m - 1]} ${y + 543}`;
-  else if (y && m) filterLabel = `เดือน${THAI_MONTHS[m - 1]} ${y + 543}`;
-  else if (y) filterLabel = `ปี ${y + 543}`;
+  const filterLabel = filterText(lang, y, m, d);
 
   // ลิงก์เปลี่ยนหน้า โดยคงตัวกรองเดิมไว้
   const pageHref = (p: number) => {
@@ -99,66 +103,75 @@ export default async function NewsListPage({ searchParams }: { searchParams: Sea
 
   return (
     <main>
-      <Navbar siteName={setting.siteName} menus={menus} />
+      <Navbar />
 
       <section className="sp-gradient text-white">
         <div className="max-w-6xl mx-auto px-4 py-12 text-center">
-          <h1 className="text-2xl sm:text-3xl font-bold">ข่าวประชาสัมพันธ์</h1>
-          <p className="mt-2 text-sm text-white/80">ประกาศ ข่าวสาร และความเคลื่อนไหวของสำนักปลัด อบจ.นครราชสีมา</p>
+          <h1 className="text-2xl sm:text-3xl font-bold">{t.news}</h1>
+          <p className="mt-2 text-sm text-white/80">{t.newsDesc}</p>
         </div>
       </section>
 
       <div className="max-w-6xl mx-auto px-4 py-10">
         <nav className="text-xs text-slate-400 mb-5 flex gap-1" aria-label="breadcrumb">
-          <Link href="/" className="hover:text-[#b4560c]">หน้าหลัก</Link>
+          <Link href="/" className="hover:text-brand-deep">{t.home}</Link>
           <span>/</span>
-          <span className="text-slate-500">ข่าวประชาสัมพันธ์</span>
+          <span className="text-slate-500">{t.news}</span>
         </nav>
 
         {/* key: รีเซ็ตค่าในตัวกรองให้ตรงกับ URL เมื่อกดลิงก์ "ดูข่าวทั้งหมด" ฯลฯ */}
-        <DateFilter key={`${y}-${m}-${d}-${q}`} basePath="/news" searchLabel="ค้นหาหัวข้อข่าว" ariaLabel="ค้นหาข่าว" years={years} initial={{ y, m, d, q }} />
+        <DateFilter
+          key={`${y}-${m}-${d}-${q}-${lang}`}
+          basePath="/news"
+          searchLabel={t.newsSearch}
+          ariaLabel={t.newsSearchAria}
+          years={years}
+          initial={{ y, m, d, q }}
+          lang={lang}
+        />
 
         <p className="mt-6 mb-4 text-sm text-slate-500" aria-live="polite">
           {filterLabel || q ? (
             <>
-              ผลการค้นหา{filterLabel && <> ข่าว<strong className="text-slate-700">{filterLabel}</strong></>}
-              {q && <> คำค้น “<strong className="text-slate-700">{q}</strong>”</>}
-              {" "}— พบ <strong className="text-slate-700">{result.total}</strong> รายการ
+              {t.searchResult}{filterLabel && <> {lang === "th" && t.newsWord}<strong className="text-slate-700">{filterLabel}</strong></>}
+              {q && <> {t.keyword} “<strong className="text-slate-700">{q}</strong>”</>}
+              {" "}— {t.found} <strong className="text-slate-700">{result.total}</strong> {t.items}
             </>
           ) : (
-            <>ข่าวทั้งหมด <strong className="text-slate-700">{result.total}</strong> รายการ</>
+            <>{t.newsTotal} <strong className="text-slate-700">{result.total}</strong> {t.items}</>
           )}
         </p>
 
         {result.items.length === 0 ? (
           <div className="text-center py-16 border border-dashed border-slate-200 rounded-xl">
             <div className="text-4xl mb-3" aria-hidden>📰</div>
-            <p className="text-slate-500">ไม่พบข่าวตามเงื่อนไขที่เลือก</p>
+            <p className="text-slate-500">{t.newsNotFound}</p>
             {(filterLabel || q) && (
-              <Link href="/news" className="inline-block mt-3 text-sm text-[#b4560c] hover:underline">ดูข่าวทั้งหมด</Link>
+              <Link href="/news" className="inline-block mt-3 text-sm text-brand-deep hover:underline">{t.newsAll}</Link>
             )}
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {result.items.map((n) => {
               const img = safeHref(n.imageUrl);
+              const title = pick(lang, n.title, n.titleEn);
               return (
                 <Link key={n.id} href={`/news/${n.id}`} className="sp-card flex flex-col group">
                   <div className="aspect-video bg-slate-100 overflow-hidden">
                     {img ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={img} alt={n.title} loading="lazy" className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                      <img src={img} alt={title} loading="lazy" className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
                     ) : (
-                      <div className="w-full h-full grid place-items-center text-slate-300 text-sm">ไม่มีรูปภาพ</div>
+                      <div className="w-full h-full grid place-items-center text-slate-300 text-sm">{t.noImage}</div>
                     )}
                   </div>
                   <div className="p-4 flex flex-col gap-2 flex-1">
-                    <time dateTime={n.publishedAt.toISOString()} className="text-xs font-medium text-[#b4560c]">
-                      📅 {thaiDate(n.publishedAt)}
+                    <time dateTime={n.publishedAt.toISOString()} className="text-xs font-medium text-brand-deep">
+                      📅 {formatDate(n.publishedAt, lang)}
                     </time>
-                    <h2 className="font-semibold text-slate-800 line-clamp-2 group-hover:text-[#b4560c] transition-colors">{n.title}</h2>
-                    <p className="text-sm text-slate-500 line-clamp-3 flex-1">{n.content}</p>
-                    <span className="text-sm font-medium text-[#b4560c] mt-1">อ่านต่อ →</span>
+                    <h2 className="font-semibold text-slate-800 line-clamp-2 group-hover:text-brand-deep transition-colors">{title}</h2>
+                    <p className="text-sm text-slate-500 line-clamp-3 flex-1">{pick(lang, n.content, n.contentEn)}</p>
+                    <span className="text-sm font-medium text-brand-deep mt-1">{t.readMore} →</span>
                   </div>
                 </Link>
               );
@@ -167,9 +180,9 @@ export default async function NewsListPage({ searchParams }: { searchParams: Sea
         )}
 
         {totalPages > 1 && (
-          <nav className="flex justify-center items-center gap-1 mt-10" aria-label="เปลี่ยนหน้า">
+          <nav className="flex justify-center items-center gap-1 mt-10" aria-label={t.pagination}>
             {page > 1 && (
-              <Link href={pageHref(page - 1)} className="px-3 py-2 rounded-lg border border-slate-200 text-sm text-slate-600 hover:border-[#e06c12]">‹ ก่อนหน้า</Link>
+              <Link href={pageHref(page - 1)} className="px-3 py-2 rounded-lg border border-slate-200 text-sm text-slate-600 hover:border-brand">‹ {t.prev}</Link>
             )}
             {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
               <Link
@@ -177,20 +190,20 @@ export default async function NewsListPage({ searchParams }: { searchParams: Sea
                 href={pageHref(p)}
                 aria-current={p === page ? "page" : undefined}
                 className={`w-10 h-10 grid place-items-center rounded-lg text-sm border ${
-                  p === page ? "bg-[#e06c12] text-white border-[#e06c12]" : "border-slate-200 text-slate-600 hover:border-[#e06c12]"
+                  p === page ? "bg-brand text-white border-brand" : "border-slate-200 text-slate-600 hover:border-brand"
                 }`}
               >
                 {p}
               </Link>
             ))}
             {page < totalPages && (
-              <Link href={pageHref(page + 1)} className="px-3 py-2 rounded-lg border border-slate-200 text-sm text-slate-600 hover:border-[#e06c12]">ถัดไป ›</Link>
+              <Link href={pageHref(page + 1)} className="px-3 py-2 rounded-lg border border-slate-200 text-sm text-slate-600 hover:border-brand">{t.next} ›</Link>
             )}
           </nav>
         )}
       </div>
 
-      <Footer siteName={setting.siteName} />
+      <Footer />
     </main>
   );
 }

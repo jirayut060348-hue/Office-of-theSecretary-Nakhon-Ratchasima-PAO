@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { assertAuth } from "@/lib/authz";
+import { assertAdmin, assertAuth } from "@/lib/authz";
 import { readUrl } from "@/lib/url";
 import { runAction, type ActionResult } from "@/lib/action";
 
@@ -18,6 +18,9 @@ export async function savePersonnel(formData: FormData): Promise<ActionResult> {
       positionEn: String(formData.get("positionEn") || "").trim() || null,
       department: String(formData.get("department") || "").trim(),
       photoUrl: readUrl(formData, "photoUrl", "รูปภาพบุคลากร"),
+      structureTitle: String(formData.get("structureTitle") || "").trim() || null,
+      structureTitleEn: String(formData.get("structureTitleEn") || "").trim() || null,
+      structureImageUrl: readUrl(formData, "structureImageUrl", "รูปผังโครงสร้าง"),
       isLead: formData.get("isLead") === "on",
       sortOrder: Number(formData.get("sortOrder") || 0),
       isActive: formData.get("isActive") === "on",
@@ -30,14 +33,14 @@ export async function savePersonnel(formData: FormData): Promise<ActionResult> {
     else await prisma.personnel.create({ data });
 
     revalidatePath("/admin/personnel");
-    revalidatePath("/personnel");
+    revalidatePath("/personnel", "layout");
     redirect("/admin/personnel");
   });
 }
 
 export async function deletePersonnel(formData: FormData): Promise<ActionResult> {
   return runAction(async () => {
-    await assertAuth();
+    await assertAdmin(); // สมาชิกแก้ไขได้ แต่ลบไม่ได้
     const id = String(formData.get("id") || "");
     if (id) {
       await prisma.personnel.delete({ where: { id } });

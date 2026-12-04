@@ -3,13 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { assertAuth } from "@/lib/authz";
+import { assertAdmin } from "@/lib/authz";
 import { readUrl } from "@/lib/url";
 import { runAction, type ActionResult } from "@/lib/action";
 
 export async function saveEService(formData: FormData): Promise<ActionResult> {
   return runAction(async () => {
-    await assertAuth();
+    await assertAdmin();
     const id = String(formData.get("id") || "");
     const data = {
       title: String(formData.get("title") || "").trim(),
@@ -36,7 +36,7 @@ export async function saveEService(formData: FormData): Promise<ActionResult> {
 
 export async function deleteEService(formData: FormData): Promise<ActionResult> {
   return runAction(async () => {
-    await assertAuth();
+    await assertAdmin();
     const id = String(formData.get("id") || "");
     if (id) {
       await prisma.eService.delete({ where: { id } });

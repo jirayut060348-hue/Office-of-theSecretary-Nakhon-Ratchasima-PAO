@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { thaiDate } from "@/lib/date";
+import { formatDate, type Lang } from "@/lib/i18n";
 import { safeHref } from "@/lib/url";
 
 /* การ์ดข่าว / กิจกรรม — ใช้ซ้ำได้ */
@@ -13,10 +13,8 @@ type Item = {
   href?: string | null;     // ลิงก์รายละเอียด (ถ้ามี ทั้งการ์ดจะคลิกได้)
 };
 
-// ใช้เวลาไทยเสมอ ให้วันที่ตรงกับที่เจ้าหน้าที่เลือกในหลังบ้าน
-const formatThaiDate = (d?: Date | null) => thaiDate(d);
-
-export function ContentCard({ item }: { item: Item }) {
+// วันที่ใช้เวลาไทยเสมอ ให้ตรงกับที่เจ้าหน้าที่เลือกในหลังบ้าน
+export function ContentCard({ item, lang = "th", readMore = "อ่านต่อ", logo = "/logo.png" }: { item: Item; lang?: Lang; readMore?: string; logo?: string }) {
   const img = safeHref(item.imageUrl);
   const inner = (
     <>
@@ -33,18 +31,18 @@ export function ContentCard({ item }: { item: Item }) {
           // ไม่มีรูป → ตราสัญลักษณ์จาง ๆ บนพื้นครีม (ดูเรียบร้อยกว่ากล่องเทาเปล่า)
           <div className="sp-placeholder w-full h-full grid place-items-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo.png" alt="" className="w-16 h-16 opacity-25" />
+            <img src={logo} alt="" className="w-16 h-16 object-contain opacity-25" />
           </div>
         )}
       </div>
       <div className="p-4 flex flex-col gap-2 flex-1">
-        <div className="text-xs font-medium text-[#b4560c] flex flex-wrap gap-x-2">
-          {item.date && <span>📅 {formatThaiDate(item.date)}</span>}
+        <div className="text-xs font-medium text-brand-deep flex flex-wrap gap-x-2">
+          {item.date && <span>📅 {formatDate(item.date, lang)}</span>}
           {item.location && <span>• 📍 {item.location}</span>}
         </div>
-        <h3 className="font-semibold text-slate-800 line-clamp-2 group-hover:text-[#b4560c] transition-colors">{item.title}</h3>
+        <h3 className="font-semibold text-slate-800 line-clamp-2 group-hover:text-brand-deep transition-colors">{item.title}</h3>
         <p className="text-sm text-slate-500 line-clamp-2 flex-1">{item.content}</p>
-        {item.href && <span className="text-sm font-medium text-[#b4560c]">อ่านต่อ →</span>}
+        {item.href && <span className="text-sm font-medium text-brand-deep">{readMore} →</span>}
       </div>
     </>
   );
@@ -69,7 +67,7 @@ export function CardGrid({ children }: { children: React.ReactNode }) {
 
 export function EmptyState({ text }: { text: string }) {
   return (
-    <p className="text-center text-slate-400 py-10 border border-dashed border-[#ecdcc6] rounded-xl bg-white/60">
+    <p className="text-center text-slate-400 py-10 border border-dashed border-line rounded-xl bg-white/60">
       {text}
     </p>
   );

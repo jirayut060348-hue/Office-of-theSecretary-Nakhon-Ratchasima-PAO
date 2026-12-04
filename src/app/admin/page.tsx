@@ -35,8 +35,8 @@ const CARDS = [
   { key: "activities", label: "กิจกรรม", href: "/admin/activities", icon: "📷" },
   { key: "personnel", label: "บุคลากร", href: "/admin/personnel", icon: "👥" },
   { key: "documents", label: "เอกสาร", href: "/admin/documents", icon: "📄" },
-  { key: "eservice", label: "E-Service", href: "/admin/eservice", icon: "💻" },
-  { key: "systems", label: "ระบบออนไลน์", href: "/admin/systems", icon: "⚙" },
+  { key: "eservice", label: "E-Service", href: "/admin/eservice", icon: "💻", adminOnly: true },
+  { key: "systems", label: "ระบบออนไลน์", href: "/admin/systems", icon: "⚙", adminOnly: true },
   { key: "agencies", label: "หน่วยงาน", href: "/admin/agencies", icon: "🏛" },
 ] as const;
 
@@ -70,7 +70,7 @@ export default async function AdminDashboard() {
         <p className="text-white/85 text-sm mt-1">บทบาท: {isAdmin ? "ผู้ดูแลระบบ" : "สมาชิก (เจ้าหน้าที่)"}</p>
         <div className="flex flex-wrap gap-2 mt-5">
           {QUICK.map((q) => (
-            <Link key={q.href} href={q.href} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white text-[#b4560c] text-sm font-semibold shadow-sm hover:bg-[#fdf6ec]">
+            <Link key={q.href} href={q.href} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white text-brand-deep text-sm font-semibold shadow-sm hover:bg-cream">
               <span aria-hidden>{q.icon}</span> + {q.label}
             </Link>
           ))}
@@ -81,15 +81,15 @@ export default async function AdminDashboard() {
       <section aria-label="สรุปจำนวนเนื้อหา">
         <h2 className="font-semibold text-slate-800 mb-3">ภาพรวมเนื้อหา</h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-          {CARDS.map((c) => (
+          {CARDS.filter((c) => isAdmin || !("adminOnly" in c)).map((c) => (
             <Link
               key={c.key}
               href={c.href}
-              className="group bg-white rounded-xl border border-[#ecdcc6] shadow-sm hover:shadow-md hover:border-[#e06c12] transition p-4 sm:p-5 flex items-center gap-3"
+              className="group bg-white rounded-xl border border-line shadow-sm hover:shadow-md hover:border-brand transition p-4 sm:p-5 flex items-center gap-3"
             >
-              <span aria-hidden className="w-11 h-11 rounded-full bg-[#f6e8d4] grid place-items-center text-xl shrink-0 group-hover:scale-110 transition-transform">{c.icon}</span>
+              <span aria-hidden className="w-11 h-11 rounded-full bg-cream-deep grid place-items-center text-xl shrink-0 group-hover:scale-110 transition-transform">{c.icon}</span>
               <span className="min-w-0">
-                <span className="block text-2xl font-bold text-[#b4560c] leading-none">{counts[c.key]}</span>
+                <span className="block text-2xl font-bold text-brand-deep leading-none">{counts[c.key]}</span>
                 <span className="block text-sm text-slate-500 mt-1 truncate">{c.label}</span>
               </span>
             </Link>
@@ -115,18 +115,18 @@ export default async function AdminDashboard() {
           { title: "ข่าวที่แก้ไขล่าสุด", all: "/admin/news", rows: latestNews.map((n) => ({ id: n.id, title: n.title, date: n.publishedAt, on: n.isActive, href: `/admin/news/${n.id}` })) },
           { title: "กิจกรรมที่แก้ไขล่าสุด", all: "/admin/activities", rows: latestActivities.map((a) => ({ id: a.id, title: a.title, date: a.eventDate, on: a.isActive, href: `/admin/activities/${a.id}` })) },
         ].map((box) => (
-          <div key={box.title} className="bg-white rounded-xl border border-[#ecdcc6] shadow-sm">
-            <div className="flex items-center justify-between px-5 py-3 border-b border-[#f6e8d4]">
+          <div key={box.title} className="bg-white rounded-xl border border-line shadow-sm">
+            <div className="flex items-center justify-between px-5 py-3 border-b border-cream-deep">
               <h2 className="font-semibold text-slate-800">{box.title}</h2>
-              <Link href={box.all} className="text-sm text-[#b4560c] hover:underline">ดูทั้งหมด →</Link>
+              <Link href={box.all} className="text-sm text-brand-deep hover:underline">ดูทั้งหมด →</Link>
             </div>
             {box.rows.length === 0 ? (
               <p className="px-5 py-8 text-center text-sm text-slate-400">ยังไม่มีรายการ</p>
             ) : (
-              <ul className="divide-y divide-[#f6e8d4]">
+              <ul className="divide-y divide-cream-deep">
                 {box.rows.map((r) => (
                   <li key={r.id}>
-                    <Link href={r.href} className="flex items-center gap-3 px-5 py-3 hover:bg-[#fffaf4]">
+                    <Link href={r.href} className="flex items-center gap-3 px-5 py-3 hover:bg-cream-light">
                       <span className="flex-1 min-w-0">
                         <span className="block text-sm text-slate-800 truncate">{r.title}</span>
                         <span className="block text-xs text-slate-400">{r.date ? thaiDate(r.date, "medium") : "ไม่ระบุวันที่"}</span>

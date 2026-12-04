@@ -12,12 +12,12 @@ type UserRow = {
 };
 
 const input =
-  "w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#e06c12] focus:border-[#e06c12]";
+  "w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand";
 
 export default function UserForm({ user }: { user?: UserRow }) {
   const editing = !!user;
   return (
-    <ActionForm action={saveUser} className="bg-white rounded-xl border border-[#ecdcc6] shadow-sm p-6 max-w-2xl space-y-4">
+    <ActionForm action={saveUser} className="bg-white rounded-xl border border-line shadow-sm p-6 max-w-2xl space-y-4">
       {user && <input type="hidden" name="id" value={user.id} />}
 
       <div className="grid grid-cols-2 gap-4">

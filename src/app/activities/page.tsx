@@ -3,7 +3,8 @@ import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getLayoutData } from "@/lib/site";
-import { THAI_MONTHS, thaiDate, thaiDateRange, thaiYearOf } from "@/lib/date";
+import { thaiDateRange, thaiYearOf } from "@/lib/date";
+import { filterText, formatDate, pick } from "@/lib/i18n";
 import { safeHref } from "@/lib/url";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -11,10 +12,10 @@ import DateFilter from "@/components/DateFilter";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "กิจกรรม | สำนักปลัดองค์การบริหารส่วนจังหวัดนครราชสีมา",
-  description: "ภาพกิจกรรมและการดำเนินงานต่าง ๆ ของสำนักปลัด อบจ.นครราชสีมา",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { name, t } = await getLayoutData();
+  return { title: `${t.activities} | ${name}`, description: t.activitiesDesc };
+}
 
 const PAGE_SIZE = 9;
 
@@ -53,18 +54,19 @@ export default async function ActivitiesPage({ searchParams }: { searchParams: S
   const where: Prisma.ActivityWhereInput = {
     isActive: true,
     ...(y ? { eventDate: thaiDateRange(y, m, d) } : {}),
-    // ค้นหาได้ทั้งชื่อกิจกรรมและสถานที่
+    // ค้นหาได้ทั้งชื่อกิจกรรม (ไทย/อังกฤษ) และสถานที่
     ...(q
       ? {
           OR: [
             { title: { contains: q, mode: "insensitive" } },
+            { titleEn: { contains: q, mode: "insensitive" } },
             { location: { contains: q, mode: "insensitive" } },
           ],
         }
       : {}),
   };
 
-  const [{ setting, menus }, years, result] = await Promise.all([
+  const [{ lang, t }, years, result] = await Promise.all([
     getLayoutData(),
     getYears(),
     (async () => {
@@ -87,12 +89,7 @@ export default async function ActivitiesPage({ searchParams }: { searchParams: S
   ]);
 
   const totalPages = Math.max(1, Math.ceil(result.total / PAGE_SIZE));
-
-  // ข้อความสรุปตัวกรอง เช่น "วันที่ 2 ธันวาคม 2569"
-  let filterLabel = "";
-  if (y && m && d) filterLabel = `วันที่ ${d} ${THAI_MONTHS[m - 1]} ${y + 543}`;
-  else if (y && m) filterLabel = `เดือน${THAI_MONTHS[m - 1]} ${y + 543}`;
-  else if (y) filterLabel = `ปี ${y + 543}`;
+  const filterLabel = filterText(lang, y, m, d);
 
   // ลิงก์เปลี่ยนหน้า โดยคงตัวกรองเดิมไว้
   const pageHref = (p: number) => {
@@ -108,81 +105,83 @@ export default async function ActivitiesPage({ searchParams }: { searchParams: S
 
   return (
     <main>
-      <Navbar siteName={setting.siteName} menus={menus} />
+      <Navbar />
 
       <section className="sp-gradient text-white">
         <div className="max-w-6xl mx-auto px-4 py-12 text-center">
-          <h1 className="text-2xl sm:text-3xl font-bold">กิจกรรม</h1>
-          <p className="mt-2 text-sm text-white/80">ภาพกิจกรรมและการดำเนินงานต่าง ๆ ของสำนักปลัด อบจ.นครราชสีมา</p>
+          <h1 className="text-2xl sm:text-3xl font-bold">{t.activities}</h1>
+          <p className="mt-2 text-sm text-white/80">{t.activitiesDesc}</p>
         </div>
       </section>
 
       <div className="max-w-6xl mx-auto px-4 py-10">
         <nav className="text-xs text-slate-400 mb-5 flex gap-1" aria-label="breadcrumb">
-          <Link href="/" className="hover:text-[#b4560c]">หน้าหลัก</Link>
+          <Link href="/" className="hover:text-brand-deep">{t.home}</Link>
           <span>/</span>
-          <span className="text-slate-500">กิจกรรม</span>
+          <span className="text-slate-500">{t.activities}</span>
         </nav>
 
         {/* key: รีเซ็ตค่าในตัวกรองให้ตรงกับ URL เมื่อกดลิงก์ "ดูกิจกรรมทั้งหมด" ฯลฯ */}
         <DateFilter
-          key={`${y}-${m}-${d}-${q}`}
+          key={`${y}-${m}-${d}-${q}-${lang}`}
           basePath="/activities"
-          searchLabel="ค้นหาชื่อกิจกรรม / สถานที่"
-          ariaLabel="ค้นหากิจกรรม"
+          searchLabel={t.activitiesSearch}
+          ariaLabel={t.activitiesSearchAria}
           years={years}
           initial={{ y, m, d, q }}
+          lang={lang}
         />
 
         <p className="mt-6 mb-4 text-sm text-slate-500" aria-live="polite">
           {filterLabel || q ? (
             <>
-              ผลการค้นหา{filterLabel && <> กิจกรรม<strong className="text-slate-700">{filterLabel}</strong></>}
-              {q && <> คำค้น “<strong className="text-slate-700">{q}</strong>”</>}
-              {" "}— พบ <strong className="text-slate-700">{result.total}</strong> รายการ
+              {t.searchResult}{filterLabel && <> {lang === "th" && t.activities}<strong className="text-slate-700">{filterLabel}</strong></>}
+              {q && <> {t.keyword} “<strong className="text-slate-700">{q}</strong>”</>}
+              {" "}— {t.found} <strong className="text-slate-700">{result.total}</strong> {t.items}
             </>
           ) : (
-            <>กิจกรรมทั้งหมด <strong className="text-slate-700">{result.total}</strong> รายการ</>
+            <>{t.activitiesTotal} <strong className="text-slate-700">{result.total}</strong> {t.items}</>
           )}
         </p>
 
         {result.items.length === 0 ? (
           <div className="text-center py-16 border border-dashed border-slate-200 rounded-xl">
             <div className="text-4xl mb-3" aria-hidden>📷</div>
-            <p className="text-slate-500">ไม่พบกิจกรรมตามเงื่อนไขที่เลือก</p>
+            <p className="text-slate-500">{t.activitiesNotFound}</p>
             {(filterLabel || q) && (
-              <Link href="/activities" className="inline-block mt-3 text-sm text-[#b4560c] hover:underline">ดูกิจกรรมทั้งหมด</Link>
+              <Link href="/activities" className="inline-block mt-3 text-sm text-brand-deep hover:underline">{t.activitiesAll}</Link>
             )}
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {result.items.map((a) => {
               const img = safeHref(a.imageUrl);
+              const title = pick(lang, a.title, a.titleEn);
               return (
                 <Link key={a.id} href={`/activities/${a.id}`} className="sp-card flex flex-col group">
                   <div className="relative aspect-video bg-slate-100 overflow-hidden">
                     {img ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={img} alt={a.title} loading="lazy" className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                      <img src={img} alt={title} loading="lazy" className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
                     ) : (
-                      <div className="w-full h-full grid place-items-center text-slate-300 text-sm">ไม่มีรูปภาพ</div>
+                      <div className="w-full h-full grid place-items-center text-slate-300 text-sm">{t.noImage}</div>
                     )}
                     {a._count.images > 1 && (
                       <span className="absolute bottom-2 right-2 bg-black/60 text-white text-xs px-2 py-0.5 rounded-full">
-                        🖼 {a._count.images} รูป
+                        🖼 {a._count.images} {t.photos}
                       </span>
                     )}
                   </div>
                   <div className="p-4 flex flex-col gap-2 flex-1">
-                    <div className="text-xs font-medium text-[#b4560c] flex flex-wrap gap-x-2 gap-y-0.5">
+                    <div className="text-xs font-medium text-brand-deep flex flex-wrap gap-x-2 gap-y-0.5">
                       {a.eventDate && (
-                        <time dateTime={a.eventDate.toISOString()}>📅 {thaiDate(a.eventDate)}</time>
+                        <time dateTime={a.eventDate.toISOString()}>📅 {formatDate(a.eventDate, lang)}</time>
                       )}
                       {a.location && <span>📍 {a.location}</span>}
                     </div>
-                    <h2 className="font-semibold text-slate-800 line-clamp-2 group-hover:text-[#b4560c] transition-colors">{a.title}</h2>
-                    <p className="text-sm text-slate-500 line-clamp-3 flex-1">{a.description}</p>
-                    <span className="text-sm font-medium text-[#b4560c] mt-1">ดูรายละเอียด →</span>
+                    <h2 className="font-semibold text-slate-800 line-clamp-2 group-hover:text-brand-deep transition-colors">{title}</h2>
+                    <p className="text-sm text-slate-500 line-clamp-3 flex-1">{pick(lang, a.description, a.descriptionEn)}</p>
+                    <span className="text-sm font-medium text-brand-deep mt-1">{t.viewDetail} →</span>
                   </div>
                 </Link>
               );
@@ -191,9 +190,9 @@ export default async function ActivitiesPage({ searchParams }: { searchParams: S
         )}
 
         {totalPages > 1 && (
-          <nav className="flex justify-center items-center gap-1 mt-10" aria-label="เปลี่ยนหน้า">
+          <nav className="flex justify-center items-center gap-1 mt-10" aria-label={t.pagination}>
             {page > 1 && (
-              <Link href={pageHref(page - 1)} className="px-3 py-2 rounded-lg border border-slate-200 text-sm text-slate-600 hover:border-[#e06c12]">‹ ก่อนหน้า</Link>
+              <Link href={pageHref(page - 1)} className="px-3 py-2 rounded-lg border border-slate-200 text-sm text-slate-600 hover:border-brand">‹ {t.prev}</Link>
             )}
             {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
               <Link
@@ -201,20 +200,20 @@ export default async function ActivitiesPage({ searchParams }: { searchParams: S
                 href={pageHref(p)}
                 aria-current={p === page ? "page" : undefined}
                 className={`w-10 h-10 grid place-items-center rounded-lg text-sm border ${
-                  p === page ? "bg-[#e06c12] text-white border-[#e06c12]" : "border-slate-200 text-slate-600 hover:border-[#e06c12]"
+                  p === page ? "bg-brand text-white border-brand" : "border-slate-200 text-slate-600 hover:border-brand"
                 }`}
               >
                 {p}
               </Link>
             ))}
             {page < totalPages && (
-              <Link href={pageHref(page + 1)} className="px-3 py-2 rounded-lg border border-slate-200 text-sm text-slate-600 hover:border-[#e06c12]">ถัดไป ›</Link>
+              <Link href={pageHref(page + 1)} className="px-3 py-2 rounded-lg border border-slate-200 text-sm text-slate-600 hover:border-brand">{t.next} ›</Link>
             )}
           </nav>
         )}
       </div>
 
-      <Footer siteName={setting.siteName} />
+      <Footer />
     </main>
   );
 }

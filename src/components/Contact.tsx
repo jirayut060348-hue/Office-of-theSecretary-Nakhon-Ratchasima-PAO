@@ -1,4 +1,5 @@
 import { safeHref } from "@/lib/url";
+import type { Dict } from "@/lib/i18n";
 
 type Setting = {
   siteName: string;
@@ -15,7 +16,8 @@ function isEmbeddableMap(url: string) {
   return /^https:\/\/(www\.)?google\.[a-z.]+\/maps\/embed/i.test(url) || /[?&]output=embed\b/.test(url);
 }
 
-export default function Contact({ setting }: { setting: Setting }) {
+/** ส่วน "ติดต่อเรา" — setting ส่งข้อความตามภาษาที่แสดงมาแล้ว, t = ข้อความหน้าเว็บ */
+export default function Contact({ setting, t }: { setting: Setting; t: Dict }) {
   // กันข้อมูลเก่าใน DB ที่อาจเป็น javascript: ฯลฯ
   const facebookUrl = safeHref(setting.facebookUrl);
   const mapUrl = safeHref(setting.mapEmbedUrl, { httpsOnly: true });
@@ -26,27 +28,27 @@ export default function Contact({ setting }: { setting: Setting }) {
     (setting.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(setting.address)}` : undefined);
 
   const rows = [
-    setting.address && { icon: "📍", label: "ที่อยู่", value: setting.address },
-    setting.phone && { icon: "☎", label: "โทรศัพท์", value: setting.phone, href: `tel:${setting.phone.replace(/[^\d+]/g, "")}` },
-    setting.email && { icon: "✉", label: "อีเมล", value: setting.email, href: `mailto:${setting.email}` },
-    setting.officeHours && { icon: "🕗", label: "เวลาทำการ", value: setting.officeHours },
-    facebookUrl && { icon: "f", label: "Facebook", value: "ติดตามเราบน Facebook", href: facebookUrl, external: true },
+    setting.address && { icon: "📍", label: t.address, value: setting.address },
+    setting.phone && { icon: "☎", label: t.phone, value: setting.phone, href: `tel:${setting.phone.replace(/[^\d+]/g, "")}` },
+    setting.email && { icon: "✉", label: t.email, value: setting.email, href: `mailto:${setting.email}` },
+    setting.officeHours && { icon: "🕗", label: t.officeHours, value: setting.officeHours },
+    facebookUrl && { icon: "f", label: "Facebook", value: t.facebookFollow, href: facebookUrl, external: true },
   ].filter(Boolean) as { icon: string; label: string; value: string; href?: string; external?: boolean }[];
 
   return (
-    <section id="contact" className="bg-[#fdf6ec] border-t border-[#ecdcc6]">
+    <section id="contact" className="bg-cream border-t border-line">
       <div className="max-w-6xl mx-auto px-4 py-12 sm:py-16">
-        <h2 className="sp-heading text-xl sm:text-2xl font-bold text-slate-800 mb-8">ติดต่อเรา</h2>
+        <h2 className="sp-heading text-xl sm:text-2xl font-bold text-slate-800 mb-8">{t.contact}</h2>
 
         <div className="grid md:grid-cols-5 gap-6">
-          <div className="md:col-span-2 bg-white rounded-2xl border border-[#ecdcc6] p-6 shadow-sm">
+          <div className="md:col-span-2 bg-white rounded-2xl border border-line p-6 shadow-sm">
             <p className="font-semibold text-slate-800 mb-5 leading-snug">{setting.siteName}</p>
             <ul className="space-y-4">
               {rows.map((r) => (
                 <li key={r.label} className="flex gap-3">
                   <span
                     aria-hidden
-                    className="w-10 h-10 shrink-0 grid place-items-center rounded-full bg-[#f6e8d4] text-[#b4560c] font-bold"
+                    className="w-10 h-10 shrink-0 grid place-items-center rounded-full bg-cream-deep text-brand-deep font-bold"
                   >
                     {r.icon}
                   </span>
@@ -56,7 +58,7 @@ export default function Contact({ setting }: { setting: Setting }) {
                       <a
                         href={r.href}
                         {...(r.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                        className="text-slate-700 hover:text-[#b4560c] hover:underline break-words"
+                        className="text-slate-700 hover:text-brand-deep hover:underline break-words"
                       >
                         {r.value}
                       </a>
@@ -69,11 +71,11 @@ export default function Contact({ setting }: { setting: Setting }) {
             </ul>
           </div>
 
-          <div className="md:col-span-3 rounded-2xl overflow-hidden border border-[#ecdcc6] bg-white shadow-sm min-h-[18rem]">
+          <div className="md:col-span-3 rounded-2xl overflow-hidden border border-line bg-white shadow-sm min-h-[18rem]">
             {embedUrl ? (
               <iframe
                 src={embedUrl}
-                title="แผนที่สำนักปลัด อบจ.นครราชสีมา"
+                title={t.mapTitle}
                 className="w-full h-full min-h-[18rem] border-0"
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
@@ -81,7 +83,7 @@ export default function Contact({ setting }: { setting: Setting }) {
             ) : (
               <div className="sp-placeholder h-full min-h-[18rem] flex flex-col items-center justify-center gap-3 p-6 text-center">
                 <span className="text-4xl" aria-hidden>🗺</span>
-                <p className="text-slate-600 text-sm">ดูตำแหน่งที่ตั้งของสำนักงานบน Google Maps</p>
+                <p className="text-slate-600 text-sm">{t.mapHint}</p>
                 {openMapUrl && (
                   <a
                     href={openMapUrl}
@@ -89,7 +91,7 @@ export default function Contact({ setting }: { setting: Setting }) {
                     rel="noopener noreferrer"
                     className="px-5 py-2.5 rounded-lg sp-gradient text-white font-semibold shadow hover:opacity-95"
                   >
-                    เปิดแผนที่ ↗
+                    {t.mapOpen} ↗
                   </a>
                 )}
               </div>

@@ -25,9 +25,9 @@ export default async function SystemListPage() {
         </Link>
       </div>
 
-      <div className="bg-white rounded-xl border border-[#ecdcc6] shadow-sm overflow-x-auto">
+      <div className="bg-white rounded-xl border border-line shadow-sm overflow-x-auto">
         <table className="w-full min-w-[640px] text-sm">
-          <thead className="bg-[#fdf6ec] text-slate-600 text-left">
+          <thead className="bg-cream text-slate-600 text-left">
             <tr>
               <th className="px-4 py-3 font-medium w-16">ลำดับ</th>
               <th className="px-4 py-3 font-medium">ชื่อระบบ</th>
@@ -36,17 +36,17 @@ export default async function SystemListPage() {
               <th className="px-4 py-3 font-medium w-32 text-right">จัดการ</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#f6e8d4]">
+          <tbody className="divide-y divide-cream-deep">
             {systems.length === 0 && (
               <tr>
                 <td colSpan={5} className="px-4 py-8 text-center text-slate-400">ยังไม่มีระบบ</td>
               </tr>
             )}
             {systems.map((s) => (
-              <tr key={s.id} className="hover:bg-[#fffaf4]">
+              <tr key={s.id} className="hover:bg-cream-light">
                 <td className="px-4 py-3 text-slate-500">{s.sortOrder}</td>
                 <td className="px-4 py-3 text-slate-800">{s.name}</td>
-                <td className="px-4 py-3 text-[#b4560c] truncate max-w-xs">{s.systemUrl}</td>
+                <td className="px-4 py-3 text-brand-deep truncate max-w-xs">{s.systemUrl}</td>
                 <td className="px-4 py-3">
                   <span
                     className={
@@ -59,7 +59,7 @@ export default async function SystemListPage() {
                   </span>
                 </td>
                 <td className="px-4 py-3 text-right space-x-2">
-                  <Link href={`/admin/systems/${s.id}`} className="text-[#b4560c] hover:underline">แก้ไข</Link>
+                  <Link href={`/admin/systems/${s.id}`} className="text-brand-deep hover:underline">แก้ไข</Link>
                   <DeleteButton action={deleteSystem} id={s.id} label={s.name} />
                 </td>
               </tr>

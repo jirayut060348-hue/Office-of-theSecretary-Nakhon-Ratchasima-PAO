@@ -8,7 +8,9 @@ import { safeHref } from "@/lib/url";
 type MenuItem = { id: string; label: string; url: string };
 
 /** เมนูหลัก: จอใหญ่แสดงเป็นแถว / จอเล็กเป็นปุ่ม ☰ เปิด-ปิด + ไฮไลต์หน้าปัจจุบัน */
-export default function NavMenu({ menus }: { menus: MenuItem[] }) {
+type Labels = { mainMenu: string; openMenu: string; closeMenu: string; login: string; loginStaff: string };
+
+export default function NavMenu({ menus, labels }: { menus: MenuItem[]; labels: Labels }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -28,7 +30,7 @@ export default function NavMenu({ menus }: { menus: MenuItem[] }) {
   return (
     <>
       {/* จอใหญ่ */}
-      <nav className="hidden lg:flex items-center gap-0.5 text-[15px]" aria-label="เมนูหลัก">
+      <nav className="hidden lg:flex items-center gap-0.5 text-[15px]" aria-label={labels.mainMenu}>
         {items.map((m) => (
           <Link
             key={m.id}
@@ -45,9 +47,9 @@ export default function NavMenu({ menus }: { menus: MenuItem[] }) {
 
       <Link
         href="/login"
-        className="hidden sm:inline-flex shrink-0 items-center gap-1.5 px-4 py-2 rounded-lg bg-white text-[#b4560c] text-sm font-semibold shadow-sm hover:bg-[#fdf6ec] transition-colors"
+        className="hidden sm:inline-flex shrink-0 items-center gap-1.5 px-4 py-2 rounded-lg bg-white text-brand-deep text-sm font-semibold shadow-sm hover:bg-cream transition-colors"
       >
-        <span aria-hidden>🔐</span> เข้าสู่ระบบ
+        <span aria-hidden>🔐</span> {labels.login}
       </Link>
 
       {/* ปุ่มเมนูมือถือ */}
@@ -56,7 +58,7 @@ export default function NavMenu({ menus }: { menus: MenuItem[] }) {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls="mobile-menu"
-        aria-label={open ? "ปิดเมนู" : "เปิดเมนู"}
+        aria-label={open ? labels.closeMenu : labels.openMenu}
         className="lg:hidden shrink-0 w-10 h-10 grid place-items-center rounded-lg bg-white/15 hover:bg-white/25 text-xl"
       >
         {open ? "✕" : "☰"}
@@ -66,8 +68,8 @@ export default function NavMenu({ menus }: { menus: MenuItem[] }) {
       {open && (
         <nav
           id="mobile-menu"
-          aria-label="เมนูหลัก"
-          className="lg:hidden absolute left-0 right-0 top-full bg-white text-slate-800 shadow-xl border-t-4 border-[#e06c12]"
+          aria-label={labels.mainMenu}
+          className="lg:hidden absolute left-0 right-0 top-full bg-white text-slate-800 shadow-xl border-t-4 border-brand"
         >
           <ul className="max-w-6xl mx-auto px-4 py-2 divide-y divide-slate-100">
             {items.map((m) => (
@@ -76,7 +78,7 @@ export default function NavMenu({ menus }: { menus: MenuItem[] }) {
                   href={m.href}
                   onClick={() => setOpen(false)}
                   aria-current={isActive(m.url) ? "page" : undefined}
-                  className={`block px-2 py-3 ${isActive(m.url) ? "text-[#b4560c] font-semibold" : "hover:text-[#b4560c]"}`}
+                  className={`block px-2 py-3 ${isActive(m.url) ? "text-brand-deep font-semibold" : "hover:text-brand-deep"}`}
                 >
                   {m.label}
                 </Link>
@@ -87,7 +89,7 @@ export default function NavMenu({ menus }: { menus: MenuItem[] }) {
                 href="/login"
                 className="block text-center px-4 py-2.5 rounded-lg sp-gradient text-white font-semibold"
               >
-                🔐 เข้าสู่ระบบ (เจ้าหน้าที่)
+                🔐 {labels.loginStaff}
               </Link>
             </li>
           </ul>

@@ -141,14 +141,21 @@ model Agency {
 // ---------------------------------------------------------------------
 model Popup {
   id         String   @id @default(cuid())
-  title      String?
+  title      String?                      // หัวข้อ (ไทย) — ใช้เป็น alt ของรูปด้วย
+  titleEn    String?
   imageUrl   String
-  linkUrl    String?
+  linkUrl    String?                      // คลิกรูปแล้วไปที่ลิงก์นี้ (ว่าง = ไม่มีลิงก์)
+  linkNewTab Boolean  @default(true)      // เปิดลิงก์ในแท็บใหม่
   isEnabled  Boolean  @default(false)
-  startAt    DateTime?
-  endAt      DateTime?
+  startAt    DateTime?                    // เริ่มแสดง (ว่าง = ทันที)
+  endAt      DateTime?                    // หยุดแสดง (ว่าง = ไม่มีกำหนด)
+  showOn     String   @default("home")    // "home" = หน้าแรกเท่านั้น | "all" = ทุกหน้า
+  frequency  String   @default("daily")   // "always" ทุกครั้ง | "session" ครั้งเดียวต่อการเปิดเบราว์เซอร์ | "daily" วันละครั้ง
+  sortOrder  Int      @default(0)         // หลายป๊อปอัพ → แสดงต่อกันตามลำดับ
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
+
+  @@index([isEnabled, sortOrder])
 }
 
 // ---------------------------------------------------------------------
@@ -177,6 +184,9 @@ model Personnel {
   positionEn  String?                       // ตำแหน่ง (อังกฤษ)
   department  String                        // ฝ่าย เช่น "ฝ่ายบริหารงานทั่วไป"
   photoUrl    String?                       // รูปบุคลากร
+  structureTitle    String?                 // หัวข้อหน้าโปรไฟล์ เช่น "โครงสร้างฝ่ายอำนวยการ"
+  structureTitleEn  String?
+  structureImageUrl String?                 // รูปผังโครงสร้างฝ่าย — แสดงในหน้าโปรไฟล์ /personnel/[id]
   isLead      Boolean  @default(false)      // เป็นหัวหน้าสำนักปลัด (แสดงบนสุด)
   isActive    Boolean  @default(true)
   sortOrder   Int      @default(0)
@@ -233,24 +243,33 @@ model SiteSetting {
   siteName       String  @default("สำนักปลัดองค์การบริหารส่วนจังหวัดนครราชสีมา")
   siteNameEn     String? @default("Office of the Secretary, Nakhon Ratchasima PAO")
   description    String?
+  descriptionEn  String?
   logoUrl        String?
   faviconUrl     String?
-  theme          String  @default("blue-modern")
-  primaryColor   String  @default("#1e40af")
+  headerImageUrl String?                  // รูปพื้นหลังส่วนหัว (hero) หน้าแรก
+  theme          String  @default("orange")   // id ธีม (src/lib/themes.ts) หรือ "custom"
+  primaryColor   String  @default("#e06c12")  // สีหลักเมื่อเลือกธีม "custom"
+
+  // ภาษา
+  defaultLang    String  @default("th")   // ภาษาเริ่มต้นของเว็บ: "th" | "en"
+  langSwitcher   Boolean @default(true)   // แสดงปุ่มสลับภาษา TH/EN ให้ผู้เข้าชม
 
   // ติดต่อเรา
   address        String?
+  addressEn      String?
   phone          String?
   email          String?
   facebookUrl    String?
   mapEmbedUrl    String?                  // iframe Google Maps
   officeHours    String?                  // เวลาทำการ เช่น "จันทร์–ศุกร์ 08:30–16:30 น."
+  officeHoursEn  String?
 
   // ตัวเลขสถิติหน้าแรก: [{ "value": "32", "label": "อำเภอ" }, ...]
   stats          Json?
 
   // ท้ายเว็บ + นโยบาย
   footerCredit   String?                  // เช่น "พัฒนาโดย ฝ่าย..."
+  footerCreditEn String?
   privacyPolicy  String?                  // นโยบายความเป็นส่วนตัว (ข้อความยาว)
   termsOfService String?                  // เงื่อนไขการใช้งาน (ข้อความยาว)
 

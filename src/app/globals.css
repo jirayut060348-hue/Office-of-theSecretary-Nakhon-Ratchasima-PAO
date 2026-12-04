@@ -2,14 +2,16 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ===== ธีม: สีประจำองค์กร อบจ.นครราชสีมา (ส้ม / ครีม / น้ำตาลเข้ม) ===== */
+/* ===== ธีม: ค่าเริ่มต้น = สีประจำองค์กร อบจ.นครราชสีมา (ส้ม / ครีม / น้ำตาลเข้ม) =====
+   root layout จะเขียนทับตัวแปรเหล่านี้ตามธีมที่เลือกในหลังบ้าน (src/lib/themes.ts) */
 :root {
-  --brand: #e06c12;        /* ส้มประจำองค์กร (สีหลัก) */
+  --brand: #e06c12;        /* สีหลัก */
   --brand-deep: #b4560c;
   --brand-soft: #f0a35a;
-  --ink: #1c1917;          /* น้ำตาลเข้มอมดำ (ตัวอักษร/footer) */
-  --cream: #fdf6ec;        /* ครีม (พื้นรอง) */
+  --ink: #1c1917;          /* สีเข้ม (ตัวอักษร/footer) */
+  --cream: #fdf6ec;        /* พื้นรอง */
   --cream-deep: #f6e8d4;
+  --cream-light: #fffaf4;
   --bg: #fbf6f1;
   --gray: #6b6a66;         /* เทาอุ่น (ตัวอักษรรอง) */
   --border: #ecdcc6;
@@ -74,6 +76,22 @@ input:focus-visible {
   @apply bg-white rounded-xl shadow-sm hover:shadow-lg transition-shadow duration-300 overflow-hidden;
   border: 1px solid var(--border);
   border-top: 3px solid var(--brand);
+}
+
+/* ป๊อปอัพประกาศ — พื้นหลังค่อย ๆ จาง + กล่องเลื่อนขึ้นเล็กน้อย (ปิดเมื่อผู้ใช้ตั้งค่าลดการเคลื่อนไหว) */
+@keyframes sp-popup-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes sp-popup-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.sp-popup-fade { animation: sp-popup-fade 0.2s ease-out both; }
+.sp-popup-in { animation: sp-popup-in 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .sp-popup-fade,
+  .sp-popup-in { animation: none; }
 }
 
 /* ปุ่ม/ลิงก์เน้น สีส้ม */

@@ -98,12 +98,12 @@ export default function MultiImageUpload({
         onDrop={(e) => { e.preventDefault(); setDragOver(false); addFiles(imagesFrom(e.dataTransfer.files)); }}
         aria-label="เพิ่มรูปภาพ: คลิกเพื่อเลือกไฟล์ หรือลากรูปมาวาง"
         className={`flex flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed px-4 py-6 text-center cursor-pointer transition-colors ${
-          dragOver ? "border-[#e06c12] bg-[#fdf6ec]" : "border-slate-300 hover:border-[#e06c12] hover:bg-[#fdf6ec]"
+          dragOver ? "border-brand bg-cream" : "border-slate-300 hover:border-brand hover:bg-cream"
         } ${room <= 0 ? "opacity-50 pointer-events-none" : ""}`}
       >
         <span className="text-3xl" aria-hidden>🖼️</span>
         <span className="text-sm font-medium text-slate-700">
-          <span className="text-[#b4560c] underline">คลิกเพื่อเลือกรูป</span> หรือลากรูปมาวางที่นี่
+          <span className="text-brand-deep underline">คลิกเพื่อเลือกรูป</span> หรือลากรูปมาวางที่นี่
         </span>
         <span className="text-xs text-slate-400">
           เลือกได้หลายรูปพร้อมกัน · JPG, PNG, WebP, GIF · ไม่เกิน {MAX_MB} MB/รูป · วางจากคลิปบอร์ด (Ctrl+V) ได้
@@ -132,7 +132,7 @@ export default function MultiImageUpload({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={url} alt={`รูปที่ ${i + 1}`} className="w-full aspect-square object-cover" />
               {i === 0 && (
-                <span className="absolute top-1.5 left-1.5 bg-[#e06c12] text-white text-[11px] font-semibold px-2 py-0.5 rounded-full shadow">
+                <span className="absolute top-1.5 left-1.5 bg-brand text-white text-[11px] font-semibold px-2 py-0.5 rounded-full shadow">
                   ★ รูปปก
                 </span>
               )}
@@ -150,7 +150,7 @@ export default function MultiImageUpload({
                 {i === 0 ? (
                   <span className="text-slate-400">ลำดับ 1</span>
                 ) : (
-                  <button type="button" onClick={() => move(i, 0)} className="text-[#b4560c] hover:underline" title="ใช้รูปนี้เป็นรูปปก">ตั้งเป็นปก</button>
+                  <button type="button" onClick={() => move(i, 0)} className="text-brand-deep hover:underline" title="ใช้รูปนี้เป็นรูปปก">ตั้งเป็นปก</button>
                 )}
                 <button type="button" onClick={() => move(i, i + 1)} disabled={i === urls.length - 1} className="px-2 py-0.5 rounded hover:bg-white disabled:opacity-30" aria-label="เลื่อนไปถัดไป" title="เลื่อนขวา">▶</button>
               </div>
@@ -161,7 +161,7 @@ export default function MultiImageUpload({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p.preview} alt="" className="w-full aspect-square object-cover opacity-50" />
               <div className="absolute inset-0 grid place-items-center">
-                <span className="bg-white/90 text-xs text-[#b4560c] font-medium px-2 py-1 rounded-full shadow animate-pulse">กำลังอัปโหลด...</span>
+                <span className="bg-white/90 text-xs text-brand-deep font-medium px-2 py-1 rounded-full shadow animate-pulse">กำลังอัปโหลด...</span>
               </div>
             </li>
           ))}

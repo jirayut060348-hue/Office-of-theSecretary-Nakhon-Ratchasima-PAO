@@ -71,7 +71,7 @@ export default function ActionForm({
         </div>
       )}
       {children}
-      {pending && <p className="text-xs text-[#b4560c]">กำลังบันทึก...</p>}
+      {pending && <p className="text-xs text-brand-deep">กำลังบันทึก...</p>}
       </fieldset>
     </form>
   );

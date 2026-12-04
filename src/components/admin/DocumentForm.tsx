@@ -17,7 +17,7 @@ type Document = {
 };
 
 const input =
-  "w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#e06c12] focus:border-[#e06c12]";
+  "w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand";
 
 const CATEGORIES = ["แผนงาน", "รายงาน", "แบบฟอร์ม", "จัดซื้อจัดจ้าง", "คู่มือ", "ข้อบัญญัติ"];
 
@@ -28,7 +28,7 @@ function toDateInput(d: Date | null) {
 
 export default function DocumentForm({ document }: { document?: Document }) {
   return (
-    <ActionForm action={saveDocument} className="bg-white rounded-xl border border-[#ecdcc6] shadow-sm p-6 max-w-2xl space-y-4">
+    <ActionForm action={saveDocument} className="bg-white rounded-xl border border-line shadow-sm p-6 max-w-2xl space-y-4">
       {document && <input type="hidden" name="id" value={document.id} />}
 
       <div>
