@@ -1,7 +1,7 @@
-import { requireAdminPage } from "@/lib/authz";
+import { requireUserPage } from "@/lib/authz";
 
-/** ผังโครงสร้างฝ่าย — เฉพาะผู้ดูแลระบบ (สมาชิกเข้าแล้วเด้งกลับ /admin) */
+/** ผังโครงสร้างฝ่าย — ผู้ดูแลระบบและสมาชิกที่ล็อกอินเข้าได้ */
 export default async function StructureLayout({ children }: { children: React.ReactNode }) {
-  await requireAdminPage();
+  await requireUserPage();
   return children;
 }

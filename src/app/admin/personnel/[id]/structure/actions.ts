@@ -3,11 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { assertAdmin } from "@/lib/authz";
+import { assertAuth } from "@/lib/authz";
 import { readUrl } from "@/lib/url";
 import { runAction, type ActionResult } from "@/lib/action";
 
-// ผังโครงสร้างฝ่าย — แก้ไขได้เฉพาะผู้ดูแลระบบ (ADMIN)
+// ผังโครงสร้างฝ่าย — ผู้ดูแลระบบและสมาชิกที่ล็อกอินแก้ไขได้เหมือนกัน
 
 const text = (fd: FormData, key: string) => String(fd.get(key) || "").trim();
 const textOrNull = (fd: FormData, key: string) => text(fd, key) || null;
@@ -21,7 +21,7 @@ function refresh(personnelId: string) {
 /** หัวข้อผัง + ลบรูปผังแบบเดิม (ถ้าติ๊ก) */
 export async function saveStructureInfo(formData: FormData): Promise<ActionResult> {
   return runAction(async () => {
-    await assertAdmin();
+    await assertAuth();
     const personnelId = text(formData, "personnelId");
     if (!personnelId) throw new Error("ไม่พบบุคลากร");
     await prisma.personnel.update({
@@ -40,7 +40,7 @@ export async function saveStructureInfo(formData: FormData): Promise<ActionResul
 /** เพิ่ม/แก้ไขคนในผัง */
 export async function saveStructureMember(formData: FormData): Promise<ActionResult> {
   return runAction(async () => {
-    await assertAdmin();
+    await assertAuth();
     const personnelId = text(formData, "personnelId");
     const id = text(formData, "id");
     const data = {
@@ -74,7 +74,7 @@ export async function saveStructureMember(formData: FormData): Promise<ActionRes
 
 export async function deleteStructureMember(formData: FormData): Promise<ActionResult> {
   return runAction(async () => {
-    await assertAdmin();
+    await assertAuth();
     const id = text(formData, "id");
     if (!id) return;
     const m = await prisma.structureMember.delete({ where: { id } });

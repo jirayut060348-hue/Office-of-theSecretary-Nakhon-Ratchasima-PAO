@@ -19,13 +19,7 @@ type Personnel = {
 const input =
   "w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand";
 
-export default function PersonnelForm({
-  personnel,
-  canManageStructure = false,
-}: {
-  personnel?: Personnel;
-  canManageStructure?: boolean; // ADMIN เท่านั้น
-}) {
+export default function PersonnelForm({ personnel }: { personnel?: Personnel }) {
   return (
     <ActionForm action={savePersonnel} className="bg-white rounded-xl border border-line shadow-sm p-6 max-w-3xl space-y-4">
       {personnel && <input type="hidden" name="id" value={personnel.id} />}
@@ -66,8 +60,8 @@ export default function PersonnelForm({
         <input name="department" required defaultValue={personnel?.department} placeholder="เช่น ฝ่ายบริหารงานทั่วไป" className={input} />
       </div>
 
-      {/* ผังโครงสร้างฝ่าย (หน้าโปรไฟล์) — จัดการในหน้าแยก เฉพาะผู้ดูแลระบบ */}
-      {personnel && canManageStructure && (
+      {/* ผังโครงสร้างฝ่าย (หน้าโปรไฟล์) — จัดการในหน้าแยก (ผู้ดูแลระบบและสมาชิก) */}
+      {personnel && (
         <Link
           href={`/admin/personnel/${personnel.id}/structure`}
           className="flex items-center justify-between gap-3 rounded-xl border border-line bg-cream-light p-4 hover:border-brand"

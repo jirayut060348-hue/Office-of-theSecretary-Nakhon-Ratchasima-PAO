@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 const input =
   "w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand";
 
-/** จัดการผังโครงสร้างฝ่าย (หน้าโปรไฟล์ของบุคลากรคนนี้) — เฉพาะ ADMIN (ดู layout.tsx) */
+/** จัดการผังโครงสร้างฝ่าย (หน้าโปรไฟล์ของบุคลากรคนนี้) — ADMIN และสมาชิก */
 export default async function StructurePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const p = await prisma.personnel.findUnique({
@@ -33,7 +33,7 @@ export default async function StructurePage({ params }: { params: Promise<{ id: 
       <div>
         <Link href="/admin/personnel" className="text-sm text-brand-deep hover:underline">← ทำเนียบบุคลากร</Link>
         <h1 className="mt-2 text-xl font-bold text-slate-800">🗂 โครงสร้างฝ่าย — {p.name}</h1>
-        <p className="text-sm text-slate-500">ผู้เข้าชมกดการ์ดของ {p.name} แล้วจะเห็นผังนี้ · แก้ไขได้เฉพาะผู้ดูแลระบบ</p>
+        <p className="text-sm text-slate-500">ผู้เข้าชมกดการ์ดของ {p.name} แล้วจะเห็นผังนี้</p>
       </div>
 
       {/* หัวข้อผัง */}
