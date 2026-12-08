@@ -122,15 +122,18 @@ export default async function PersonProfilePage({ params }: Props) {
               {sections.length > 0 && (
                 <>
                   {tiers.length > 0 && <div aria-hidden className="mx-auto w-0.5 h-8 bg-slate-300" />}
-                  <div className={`flex flex-wrap items-start justify-center gap-4 sm:gap-6 ${tiers.length > 0 ? "pt-6 border-t-2 border-slate-300" : ""}`}>
+                  {/* งานละแถว (แนวนอน): หัวข้องาน แล้วรายชื่อเรียงซ้าย → ขวา */}
+                  <div className={`space-y-6 ${tiers.length > 0 ? "pt-6 border-t-2 border-slate-300" : ""}`}>
                     {sections.map((s) => (
-                      <section key={s.key} className="flex flex-col items-center gap-4 rounded-2xl bg-cream-light border border-line p-3 sm:p-4">
-                        <h2 className="w-full sp-gradient text-white text-center font-semibold rounded-lg px-3 py-2 text-sm sm:text-base">
+                      <section key={s.key} className="rounded-2xl bg-cream-light border border-line p-4 sm:p-6">
+                        <h2 className="mx-auto w-fit max-w-full sp-gradient text-white text-center font-semibold rounded-lg px-6 py-2 text-sm sm:text-base">
                           {s.title}
                         </h2>
-                        {s.people.map((m) => (
-                          <ChartCard key={m.id} m={m} />
-                        ))}
+                        <div className="mt-4 flex flex-wrap items-start justify-center gap-4 sm:gap-6">
+                          {s.people.map((m) => (
+                            <ChartCard key={m.id} m={m} />
+                          ))}
+                        </div>
                       </section>
                     ))}
                   </div>
