@@ -207,6 +207,8 @@ model StructureMember {
   position    String?                       // ตำแหน่ง (ไทย)
   positionEn  String?
   photoUrl    String?
+  section     String?                       // ชื่องาน/ฝ่ายงาน เช่น "งานธุรการ" — คนที่ชื่องานเดียวกันแสดงเป็นคอลัมน์เดียวกัน
+  sectionEn   String?
   level       Int       @default(2)         // ชั้นในผัง: 1 = บนสุด (หัวหน้า)
   sortOrder   Int       @default(0)
   createdAt   DateTime  @default(now())

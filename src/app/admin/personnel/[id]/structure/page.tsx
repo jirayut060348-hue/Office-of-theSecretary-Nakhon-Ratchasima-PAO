@@ -19,7 +19,14 @@ export default async function StructurePage({ params }: { params: Promise<{ id: 
   });
   if (!p) notFound();
 
-  const levels = [...new Set(p.structureMembers.map((m) => m.level))];
+  // จัดกลุ่มตามชื่องาน (ลำดับกลุ่ม = ตามคนแรกของงานนั้น) · ไม่ระบุงานอยู่กลุ่มแรก
+  const groups: { section: string | null; members: typeof p.structureMembers }[] = [];
+  for (const m of p.structureMembers) {
+    let g = groups.find((x) => x.section === m.section);
+    if (!g) { g = { section: m.section, members: [] }; groups.push(g); }
+    g.members.push(m);
+  }
+  groups.sort((a, b) => Number(a.section !== null) - Number(b.section !== null));
 
   return (
     <div className="space-y-6 max-w-4xl">
@@ -76,11 +83,14 @@ export default async function StructurePage({ params }: { params: Promise<{ id: 
         {p.structureMembers.length === 0 ? (
           <p className="p-8 text-center text-slate-400">ยังไม่มีรายชื่อ — กด “+ เพิ่มคน” เพื่อเริ่มสร้างผัง</p>
         ) : (
-          levels.map((lv) => (
-            <div key={lv} className="border-b border-line last:border-b-0">
-              <p className="px-4 pt-3 text-xs font-semibold text-brand-deep">ชั้นที่ {lv}{lv === 1 ? " (บนสุด)" : ""}</p>
+          groups.map((g) => (
+            <div key={g.section ?? ""} className="border-b border-line last:border-b-0">
+              <p className={`px-4 pt-3 text-sm font-semibold ${g.section ? "text-brand-deep" : "text-slate-400"}`}>
+                {g.section ? `📁 ${g.section}` : "ไม่ระบุงาน (หัวหน้า / แถวบน)"}{" "}
+                <span className="font-normal text-xs text-slate-400">· {g.members.length} คน</span>
+              </p>
               <ul className="divide-y divide-cream-deep">
-                {p.structureMembers.filter((m) => m.level === lv).map((m) => (
+                {g.members.map((m) => (
                   <li key={m.id} className="flex items-center gap-3 px-4 py-3 hover:bg-cream-light">
                     <span className="w-10 h-12 shrink-0 rounded-md overflow-hidden bg-cream-deep border border-line grid place-items-center text-slate-400">
                       {m.photoUrl ? (
@@ -94,7 +104,7 @@ export default async function StructurePage({ params }: { params: Promise<{ id: 
                       <span className="block text-sm text-slate-800">{m.name}</span>
                       {m.position && <span className="block text-xs text-slate-500">{m.position}</span>}
                     </span>
-                    <span className="text-xs text-slate-400 w-14 text-right">ลำดับ {m.sortOrder}</span>
+                    <span className="text-xs text-slate-400 w-28 text-right">ชั้น {m.level} · ลำดับ {m.sortOrder}</span>
                     <span className="text-sm space-x-3 shrink-0">
                       <Link href={`/admin/personnel/${p.id}/structure/${m.id}`} className="text-brand-deep hover:underline">แก้ไข</Link>
                       <DeleteButton action={deleteStructureMember} id={m.id} label={m.name} />

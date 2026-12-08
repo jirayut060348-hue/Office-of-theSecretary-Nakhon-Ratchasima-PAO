@@ -72,18 +72,29 @@ export default async function PersonProfilePage({ params }: Props) {
   const chart = safeHref(p.structureImageUrl);
   const chartTitle = pick(lang, p.structureTitle, p.structureTitleEn) || t.orgStructure;
 
-  // จัดรายชื่อในผังเป็นชั้น ๆ ตาม level (เรียงมาจาก DB แล้ว)
+  // จัดผัง (รายชื่อเรียงตาม level, sortOrder มาจาก DB แล้ว)
+  // - ไม่ระบุงาน → แถวบนเป็นชั้น ๆ ตาม level (หัวหน้า)
+  // - ระบุงาน → คอลัมน์ละงาน มีหัวข้อชื่องาน คนในงานเรียงลงมา
   const tiers: { level: number; people: ChartPerson[] }[] = [];
+  const sections: { key: string; title: string; people: ChartPerson[] }[] = [];
   for (const m of p.structureMembers) {
-    let tier = tiers.find((x) => x.level === m.level);
-    if (!tier) { tier = { level: m.level, people: [] }; tiers.push(tier); }
-    tier.people.push({
+    const person: ChartPerson = {
       id: m.id,
       name: pick(lang, m.name, m.nameEn),
       position: pick(lang, m.position, m.positionEn) || null,
       photoUrl: safeHref(m.photoUrl) ?? null,
-    });
+    };
+    if (m.section) {
+      let s = sections.find((x) => x.key === m.section);
+      if (!s) { s = { key: m.section, title: pick(lang, m.section, m.sectionEn), people: [] }; sections.push(s); }
+      s.people.push(person);
+    } else {
+      let tier = tiers.find((x) => x.level === m.level);
+      if (!tier) { tier = { level: m.level, people: [] }; tiers.push(tier); }
+      tier.people.push(person);
+    }
   }
+  const hasChart = tiers.length > 0 || sections.length > 0;
 
   return (
     <main>
@@ -92,7 +103,7 @@ export default async function PersonProfilePage({ params }: Props) {
       <div className="max-w-6xl mx-auto px-4 py-8 sm:py-10">
         <Link href="/personnel" className="text-sm text-brand-deep hover:underline">← {t.orgBack}</Link>
 
-        {tiers.length > 0 ? (
+        {hasChart ? (
           <>
             <h1 className="mt-4 text-center text-2xl sm:text-4xl font-bold text-ink">{chartTitle}</h1>
             <div className="mt-8 bg-white/60 rounded-2xl border border-line p-4 sm:p-8">
@@ -100,13 +111,31 @@ export default async function PersonProfilePage({ params }: Props) {
                 <div key={tier.level}>
                   {/* เส้นเชื่อมระหว่างชั้น */}
                   {i > 0 && <div aria-hidden className="mx-auto w-0.5 h-8 bg-slate-300" />}
-                  <div className={`flex flex-wrap justify-center gap-4 sm:gap-6 ${i > 0 ? "pt-4 border-t-2 border-brand/30" : ""}`}>
+                  <div className="flex flex-wrap justify-center gap-4 sm:gap-6">
                     {tier.people.map((m) => (
                       <ChartCard key={m.id} m={m} big={i === 0} />
                     ))}
                   </div>
                 </div>
               ))}
+
+              {sections.length > 0 && (
+                <>
+                  {tiers.length > 0 && <div aria-hidden className="mx-auto w-0.5 h-8 bg-slate-300" />}
+                  <div className={`flex flex-wrap items-start justify-center gap-4 sm:gap-6 ${tiers.length > 0 ? "pt-6 border-t-2 border-slate-300" : ""}`}>
+                    {sections.map((s) => (
+                      <section key={s.key} className="flex flex-col items-center gap-4 rounded-2xl bg-cream-light border border-line p-3 sm:p-4">
+                        <h2 className="w-full sp-gradient text-white text-center font-semibold rounded-lg px-3 py-2 text-sm sm:text-base">
+                          {s.title}
+                        </h2>
+                        {s.people.map((m) => (
+                          <ChartCard key={m.id} m={m} />
+                        ))}
+                      </section>
+                    ))}
+                  </div>
+                </>
+              )}
             </div>
           </>
         ) : chart ? (

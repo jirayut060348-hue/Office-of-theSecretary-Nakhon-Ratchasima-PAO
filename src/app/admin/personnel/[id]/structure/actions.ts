@@ -49,6 +49,8 @@ export async function saveStructureMember(formData: FormData): Promise<ActionRes
       position: textOrNull(formData, "position"),
       positionEn: textOrNull(formData, "positionEn"),
       photoUrl: readUrl(formData, "photoUrl", "รูปโปรไฟล์"),
+      section: textOrNull(formData, "section"),
+      sectionEn: textOrNull(formData, "sectionEn"),
       level: Number(formData.get("level") || 2),
       sortOrder: Number(formData.get("sortOrder") || 0),
     };

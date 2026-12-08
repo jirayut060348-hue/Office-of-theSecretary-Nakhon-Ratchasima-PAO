@@ -10,6 +10,8 @@ type Member = {
   position: string | null;
   positionEn: string | null;
   photoUrl: string | null;
+  section: string | null;
+  sectionEn: string | null;
   level: number;
   sortOrder: number;
 };
@@ -26,7 +28,15 @@ const input =
   "w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand";
 
 /** ฟอร์มเพิ่ม/แก้ไขคนในผังโครงสร้างฝ่าย */
-export default function StructureMemberForm({ personnelId, member }: { personnelId: string; member?: Member }) {
+export default function StructureMemberForm({
+  personnelId,
+  member,
+  sections = [],
+}: {
+  personnelId: string;
+  member?: Member;
+  sections?: string[]; // ชื่องานที่มีอยู่แล้วในผังนี้ — ให้เลือกซ้ำได้ ไม่ต้องพิมพ์ใหม่
+}) {
   const back = `/admin/personnel/${personnelId}/structure`;
   return (
     <ActionForm action={saveStructureMember} className="bg-white rounded-xl border border-line shadow-sm p-6 max-w-3xl space-y-4">
@@ -61,6 +71,20 @@ export default function StructureMemberForm({ personnelId, member }: { personnel
           <input name="positionEn" defaultValue={member?.positionEn ?? ""} className={input} />
         </div>
         <div>
+          <label className="block text-sm text-slate-600 mb-1">ชื่องาน (ไทย)</label>
+          <input name="section" list="structure-sections" defaultValue={member?.section ?? ""} placeholder="เช่น งานธุรการ — เว้นว่างถ้าไม่สังกัดงานใด" className={input} />
+          <datalist id="structure-sections">
+            {sections.map((s) => (
+              <option key={s} value={s} />
+            ))}
+          </datalist>
+          <p className="text-xs text-slate-400 mt-1">คนที่ชื่องานเดียวกันจะอยู่คอลัมน์เดียวกันใต้หัวข้องาน</p>
+        </div>
+        <div>
+          <label className="block text-sm text-slate-600 mb-1">ชื่องาน (อังกฤษ)</label>
+          <input name="sectionEn" defaultValue={member?.sectionEn ?? ""} placeholder="เช่น General Administration" className={input} />
+        </div>
+        <div>
           <label className="block text-sm text-slate-600 mb-1">ชั้นในผัง</label>
           <select name="level" defaultValue={member?.level ?? 2} className={input}>
             {LEVELS.map((l) => (
@@ -69,7 +93,7 @@ export default function StructureMemberForm({ personnelId, member }: { personnel
           </select>
         </div>
         <div>
-          <label className="block text-sm text-slate-600 mb-1">ลำดับในชั้น (น้อย → ซ้าย)</label>
+          <label className="block text-sm text-slate-600 mb-1">ลำดับ (น้อย → ซ้าย/บน)</label>
           <input name="sortOrder" type="number" defaultValue={member?.sortOrder ?? 0} className={input} />
         </div>
       </div>
