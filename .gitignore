@@ -19,6 +19,10 @@
 # prisma
 /prisma/migrations/dev.db*
 
+# database dumps: มีอีเมลและ hash รหัสผ่านของสมาชิก — ห้าม commit
+/database/*.sql
+*.dump
+
 # typescript
 *.tsbuildinfo
 
