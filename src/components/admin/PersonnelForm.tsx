@@ -11,9 +11,6 @@ type Personnel = {
   positionEn: string | null;
   department: string;
   photoUrl: string | null;
-  structureTitle: string | null;
-  structureTitleEn: string | null;
-  structureImageUrl: string | null;
   isLead: boolean;
   sortOrder: number;
   isActive: boolean;
@@ -22,7 +19,13 @@ type Personnel = {
 const input =
   "w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand";
 
-export default function PersonnelForm({ personnel }: { personnel?: Personnel }) {
+export default function PersonnelForm({
+  personnel,
+  canManageStructure = false,
+}: {
+  personnel?: Personnel;
+  canManageStructure?: boolean; // ADMIN เท่านั้น
+}) {
   return (
     <ActionForm action={savePersonnel} className="bg-white rounded-xl border border-line shadow-sm p-6 max-w-3xl space-y-4">
       {personnel && <input type="hidden" name="id" value={personnel.id} />}
@@ -63,30 +66,19 @@ export default function PersonnelForm({ personnel }: { personnel?: Personnel }) 
         <input name="department" required defaultValue={personnel?.department} placeholder="เช่น ฝ่ายบริหารงานทั่วไป" className={input} />
       </div>
 
-      {/* หน้าโปรไฟล์: รูปผังโครงสร้างฝ่าย — ผู้เข้าชมกดการ์ดบุคลากรแล้วจะเห็นหน้านี้ */}
-      <fieldset className="rounded-xl border border-line bg-cream-light p-4 space-y-4">
-        <legend className="px-2 text-sm font-semibold text-slate-700">🗂 หน้าโปรไฟล์ — โครงสร้างฝ่าย</legend>
-        <p className="text-xs text-slate-500 -mt-2">ผู้เข้าชมกดการ์ดของบุคลากรคนนี้ → เปิดหน้าโปรไฟล์ที่แสดงหัวข้อและรูปผังด้านล่าง (ไม่ใส่ก็ได้)</p>
-        <div className="grid sm:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm text-slate-600 mb-1">หัวข้อ (ไทย)</label>
-            <input name="structureTitle" defaultValue={personnel?.structureTitle ?? ""} placeholder="เช่น โครงสร้างฝ่ายอำนวยการ" className={input} />
-          </div>
-          <div>
-            <label className="block text-sm text-slate-600 mb-1">หัวข้อ (อังกฤษ)</label>
-            <input name="structureTitleEn" defaultValue={personnel?.structureTitleEn ?? ""} className={input} />
-          </div>
-        </div>
-        <ImageUpload
-          folder="orgchart"
-          name="structureImageUrl"
-          label="รูปผังโครงสร้าง"
-          defaultUrl={personnel?.structureImageUrl}
-          allowUrl
-          previewClass="w-full sm:w-80 h-52"
-          hint="รูปผังองค์กรทั้งฝ่าย — ระบบเก็บความละเอียดสูงให้ตัวอักษรในผังยังอ่านได้"
-        />
-      </fieldset>
+      {/* ผังโครงสร้างฝ่าย (หน้าโปรไฟล์) — จัดการในหน้าแยก เฉพาะผู้ดูแลระบบ */}
+      {personnel && canManageStructure && (
+        <Link
+          href={`/admin/personnel/${personnel.id}/structure`}
+          className="flex items-center justify-between gap-3 rounded-xl border border-line bg-cream-light p-4 hover:border-brand"
+        >
+          <span>
+            <span className="block text-sm font-semibold text-slate-700">🗂 โครงสร้างฝ่าย (หน้าโปรไฟล์)</span>
+            <span className="block text-xs text-slate-500">เพิ่ม / ลบ / แก้ไขรายชื่อและรูปโปรไฟล์ในผัง</span>
+          </span>
+          <span className="text-sm text-brand-deep font-medium shrink-0">จัดการ →</span>
+        </Link>
+      )}
 
       <div>
         <label className="block text-sm text-slate-600 mb-1">ลำดับการแสดง</label>

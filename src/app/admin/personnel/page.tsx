@@ -10,6 +10,7 @@ async function getPersonnel() {
   try {
     return await prisma.personnel.findMany({
       orderBy: [{ department: "asc" }, { sortOrder: "asc" }],
+      include: { _count: { select: { structureMembers: true } } },
     });
   } catch {
     return [];
@@ -18,7 +19,7 @@ async function getPersonnel() {
 
 export default async function PersonnelListPage() {
   const [list, user] = await Promise.all([getPersonnel(), getCurrentUser()]);
-  const canDelete = isAdmin(user); // สมาชิก: แก้ไขได้อย่างเดียว
+  const canDelete = isAdmin(user); // สมาชิก: แก้ไขได้อย่างเดียว · ลบ/จัดการผังโครงสร้าง = ADMIN
 
   return (
     <div>
@@ -38,7 +39,7 @@ export default async function PersonnelListPage() {
               <th className="px-4 py-3 font-medium">ตำแหน่ง</th>
               <th className="px-4 py-3 font-medium">ฝ่าย</th>
               <th className="px-4 py-3 font-medium w-24">สถานะ</th>
-              <th className="px-4 py-3 font-medium w-32 text-right">จัดการ</th>
+              <th className="px-4 py-3 font-medium w-48 text-right">จัดการ</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-cream-deep">
@@ -68,7 +69,11 @@ export default async function PersonnelListPage() {
                       {p.name}
                       {p.isLead && <span className="ml-2 text-xs text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">หัวหน้า</span>}
                       {!p.photoUrl && <span className="block text-xs text-slate-400">ยังไม่มีรูป</span>}
-                      {p.structureImageUrl && <span className="block text-xs text-brand-deep">🗂 มีผังโครงสร้าง</span>}
+                      {p._count.structureMembers > 0 ? (
+                        <span className="block text-xs text-brand-deep">🗂 ผังโครงสร้าง {p._count.structureMembers} คน</span>
+                      ) : (
+                        p.structureImageUrl && <span className="block text-xs text-amber-700">🗂 ผังแบบรูปภาพ (เดิม)</span>
+                      )}
                     </span>
                   </div>
                 </td>
@@ -81,6 +86,9 @@ export default async function PersonnelListPage() {
                 </td>
                 <td className="px-4 py-3 text-right space-x-2">
                   <Link href={`/admin/personnel/${p.id}`} className="text-brand-deep hover:underline">แก้ไข</Link>
+                  {canDelete && (
+                    <Link href={`/admin/personnel/${p.id}/structure`} className="text-brand-deep hover:underline">โครงสร้าง</Link>
+                  )}
                   {canDelete && <DeleteButton action={deletePersonnel} id={p.id} label={p.name} />}
                 </td>
               </tr>

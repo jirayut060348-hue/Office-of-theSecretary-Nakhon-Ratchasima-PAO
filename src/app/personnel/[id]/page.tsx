@@ -15,7 +15,10 @@ type Props = { params: Promise<{ id: string }> };
 
 const getPerson = cache(async (id: string) => {
   try {
-    return await prisma.personnel.findFirst({ where: { id, isActive: true } });
+    return await prisma.personnel.findFirst({
+      where: { id, isActive: true },
+      include: { structureMembers: { orderBy: [{ level: "asc" }, { sortOrder: "asc" }, { createdAt: "asc" }] } },
+    });
   } catch {
     return null;
   }
@@ -30,10 +33,33 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: `${title} | ${name}` };
 }
 
+type ChartPerson = { id: string; name: string; position: string | null; photoUrl: string | null };
+
+/** การ์ดคนในผัง: รูปแนวตั้ง + ชื่อ + ตำแหน่ง */
+function ChartCard({ m, big }: { m: ChartPerson; big?: boolean }) {
+  return (
+    <div className={`flex flex-col items-center text-center ${big ? "w-44 sm:w-52" : "w-36 sm:w-40"}`}>
+      <span className="w-full aspect-[3/4] rounded-xl overflow-hidden bg-cream-deep border-4 border-white shadow-md grid place-items-center text-5xl text-brand">
+        {m.photoUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={m.photoUrl} alt={m.name} className="w-full h-full object-cover" />
+        ) : (
+          <span aria-hidden>👤</span>
+        )}
+      </span>
+      <span className="mt-2 w-full rounded-lg bg-white border border-line px-2 py-1.5 shadow-sm">
+        <span className={`block font-semibold text-ink leading-snug ${big ? "text-base" : "text-sm"}`}>{m.name}</span>
+        {m.position && <span className="block text-xs text-slate-500 leading-snug mt-0.5">{m.position}</span>}
+      </span>
+    </div>
+  );
+}
+
 /**
  * หน้าโปรไฟล์บุคลากร
- * - มีรูปผังโครงสร้าง → หัวข้อใหญ่ + รูปผังเต็มความกว้าง (แบบหน้า "โครงสร้างฝ่าย")
- * - ไม่มี → รูปบุคลากรขนาดใหญ่ + ชื่อ/ตำแหน่ง/ฝ่าย
+ * - มีรายชื่อในผังโครงสร้าง → หัวข้อใหญ่ + ผังเป็นชั้น ๆ (ชั้น 1 บนสุด)
+ * - ยังไม่มีรายชื่อแต่มีรูปผังแบบเดิม → แสดงรูปผัง
+ * - ไม่มีทั้งสองอย่าง → รูปบุคลากรขนาดใหญ่ + ชื่อ/ตำแหน่ง/ฝ่าย
  */
 export default async function PersonProfilePage({ params }: Props) {
   const { id } = await params;
@@ -46,6 +72,19 @@ export default async function PersonProfilePage({ params }: Props) {
   const chart = safeHref(p.structureImageUrl);
   const chartTitle = pick(lang, p.structureTitle, p.structureTitleEn) || t.orgStructure;
 
+  // จัดรายชื่อในผังเป็นชั้น ๆ ตาม level (เรียงมาจาก DB แล้ว)
+  const tiers: { level: number; people: ChartPerson[] }[] = [];
+  for (const m of p.structureMembers) {
+    let tier = tiers.find((x) => x.level === m.level);
+    if (!tier) { tier = { level: m.level, people: [] }; tiers.push(tier); }
+    tier.people.push({
+      id: m.id,
+      name: pick(lang, m.name, m.nameEn),
+      position: pick(lang, m.position, m.positionEn) || null,
+      photoUrl: safeHref(m.photoUrl) ?? null,
+    });
+  }
+
   return (
     <main>
       <Navbar />
@@ -53,7 +92,24 @@ export default async function PersonProfilePage({ params }: Props) {
       <div className="max-w-6xl mx-auto px-4 py-8 sm:py-10">
         <Link href="/personnel" className="text-sm text-brand-deep hover:underline">← {t.orgBack}</Link>
 
-        {chart ? (
+        {tiers.length > 0 ? (
+          <>
+            <h1 className="mt-4 text-center text-2xl sm:text-4xl font-bold text-ink">{chartTitle}</h1>
+            <div className="mt-8 bg-white/60 rounded-2xl border border-line p-4 sm:p-8">
+              {tiers.map((tier, i) => (
+                <div key={tier.level}>
+                  {/* เส้นเชื่อมระหว่างชั้น */}
+                  {i > 0 && <div aria-hidden className="mx-auto w-0.5 h-8 bg-slate-300" />}
+                  <div className={`flex flex-wrap justify-center gap-4 sm:gap-6 ${i > 0 ? "pt-4 border-t-2 border-brand/30" : ""}`}>
+                    {tier.people.map((m) => (
+                      <ChartCard key={m.id} m={m} big={i === 0} />
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
+        ) : chart ? (
           <>
             <h1 className="mt-4 text-center text-2xl sm:text-4xl font-bold text-ink">{chartTitle}</h1>
             <div className="mt-6 bg-white rounded-2xl shadow-sm border border-line p-3 sm:p-6">
