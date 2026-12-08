@@ -90,7 +90,7 @@ export default async function SettingsPage() {
 
         <Group id="appearance" title="โลโก้ & รูปภาพ" desc="อัปโหลดรูป หรือวาง URL ของรูปก็ได้ — เว้นว่าง = ใช้ค่าเริ่มต้น">
           <ImageUpload folder="settings" name="logoUrl" label="โลโก้เว็บ" defaultUrl={s?.logoUrl} allowUrl hint="แสดงที่แถบเมนู ส่วนหัวหน้าแรก ท้ายเว็บ และหลังบ้าน · แนะนำรูปสี่เหลี่ยมจัตุรัส พื้นโปร่งใส (ว่าง = /logo.png)" />
-          <ImageUpload folder="settings" name="headerImageUrl" label="รูปพื้นหลังส่วนหัว (Header)" defaultUrl={s?.headerImageUrl} allowUrl previewClass="w-48 h-28" hint="แสดงเป็นพื้นหลังส่วนหัวหน้าแรก ซ้อนด้วยสีธีมโปร่งแสงให้ตัวอักษรอ่านง่าย · แนะนำรูปแนวนอน กว้าง 1600px ขึ้นไป (ว่าง = พื้นสีธีม)" />
+          <ImageUpload folder="settings" name="headerImageUrl" label="รูปพื้นหลังส่วนหัว (Header)" defaultUrl={s?.headerImageUrl} allowUrl previewClass="w-48 h-28" hint="แสดงเป็นพื้นหลังส่วนหัวหน้าแรก ซ้อนด้วยสีธีมโปร่งแสงให้ตัวอักษรอ่านง่าย · แนะนำรูปแนวนอนแนะนำ 1920 × 640 px กว้าง ขึ้นไป (ว่าง = พื้นสีธีม)" />
           <ImageUpload folder="settings" name="faviconUrl" label="Favicon (ไอคอนบนแท็บเบราว์เซอร์)" defaultUrl={s?.faviconUrl} allowUrl previewClass="w-20 h-20" hint="แนะนำรูปสี่เหลี่ยมจัตุรัส PNG 512×512px หรือไฟล์ .ico (ว่าง = ใช้โลโก้เว็บ)" />
         </Group>
 
