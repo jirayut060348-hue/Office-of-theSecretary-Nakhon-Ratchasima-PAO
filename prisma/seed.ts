@@ -3,11 +3,26 @@ import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
 
+// รหัสผ่านบัญชีตัวอย่าง: อ่านจาก env ก่อน ถ้าเป็น production ต้องตั้งค่าเอง (ห้ามใช้ค่าเริ่มต้น)
+function seedPassword(envName: string, devDefault: string): string {
+  const value = process.env[envName];
+  if (value) return value;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(`ต้องตั้งค่า ${envName} ก่อน seed บน production (ห้ามใช้รหัสผ่านตัวอย่าง)`);
+  }
+  return devDefault;
+}
+
 async function main() {
+  // seed นี้ "ลบ" ข่าว/กิจกรรม/เมนู/เอกสาร/บุคลากร/E-Service/ป๊อปอัพ เดิมทั้งหมด แล้วใส่ข้อมูลตัวอย่างแทน
+  if (process.env.NODE_ENV === "production" && process.env.ALLOW_PROD_SEED !== "yes") {
+    throw new Error("ห้ามรัน seed บน production: จะลบข้อมูลจริง (ตรวจเนื้อหาใน seed ก่อน แล้วตั้ง ALLOW_PROD_SEED=yes ถ้าแน่ใจ)");
+  }
+
   console.log("🌱 เริ่ม seed ข้อมูล...");
 
   // ---- ผู้ดูแลระบบ ----
-  const passwordHash = await bcrypt.hash("admin1234", 10);
+  const passwordHash = await bcrypt.hash(seedPassword("SEED_ADMIN_PASSWORD", "admin1234"), 10);
   await prisma.user.upsert({
     where: { email: "admin@sp.koratpao.local" },
     update: {},
@@ -19,10 +34,10 @@ async function main() {
       role: Role.ADMIN,
     },
   });
-  console.log("  ✔ ผู้ดูแล: admin (หรือ admin@sp.koratpao.local) / admin1234");
+  console.log("  ✔ ผู้ดูแล: admin (หรือ admin@sp.koratpao.local) — รหัสผ่านจาก SEED_ADMIN_PASSWORD (dev: admin1234)");
 
   // ---- สมาชิกตัวอย่าง (EDITOR = เจ้าหน้าที่) ----
-  const memberHash = await bcrypt.hash("member1234", 10);
+  const memberHash = await bcrypt.hash(seedPassword("SEED_MEMBER_PASSWORD", "member1234"), 10);
   await prisma.user.upsert({
     where: { email: "member@sp.koratpao.local" },
     update: {},
@@ -34,7 +49,7 @@ async function main() {
       role: Role.EDITOR,
     },
   });
-  console.log("  ✔ สมาชิก: member@sp.koratpao.local / member1234");
+  console.log("  ✔ สมาชิก: member@sp.koratpao.local — รหัสผ่านจาก SEED_MEMBER_PASSWORD (dev: member1234)");
 
   // ---- ตั้งค่าเว็บ (singleton) ----
   const existingSetting = await prisma.siteSetting.findFirst();
