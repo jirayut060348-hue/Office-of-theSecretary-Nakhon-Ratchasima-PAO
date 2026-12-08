@@ -11,10 +11,10 @@
 # misc
 .DS_Store
 
-# env
-# ⚠ .env ถูกเก็บใน repo ตามที่เจ้าของโปรเจกต์ต้องการ (repo ต้องเป็น Private เท่านั้น)
-#   มีรหัสผ่านฐานข้อมูลและ AUTH_SECRET — ห้ามเปลี่ยน repo เป็น Public
-.env*.local
+# env: เก็บไว้ในเครื่องเท่านั้น ห้าม commit (ใช้ .env.example เป็นตัวอย่าง)
+.env
+.env.*
+!.env.example
 
 # prisma
 /prisma/migrations/dev.db*
