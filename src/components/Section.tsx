@@ -18,7 +18,7 @@ export default function Section({
   return (
     <section id={id} className={alt ? "bg-white" : ""}>
       <div className="max-w-6xl mx-auto px-4 py-12 sm:py-16">
-        <div className="flex items-end justify-between gap-4 mb-8">
+        <div className="sp-reveal flex items-end justify-between gap-4 mb-8">
           <h2 className="sp-heading text-xl sm:text-2xl font-bold text-slate-800">
             {title}
           </h2>

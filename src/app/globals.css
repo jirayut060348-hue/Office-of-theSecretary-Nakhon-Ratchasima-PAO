@@ -94,6 +94,70 @@ input:focus-visible {
   .sp-popup-in { animation: none; }
 }
 
+/* ===================== อนิเมชั่นหน้าเว็บ =====================
+   ทั้งหมดปิดอัตโนมัติเมื่อผู้ใช้ตั้งค่า "ลดการเคลื่อนไหว" ในระบบ (prefers-reduced-motion) */
+
+@keyframes sp-fade-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes sp-pop {
+  from { opacity: 0; transform: translateY(14px) scale(0.9); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes sp-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes sp-drift {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(40px, -30px) scale(1.12); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+/* hero: ข้อความค่อย ๆ ลอยขึ้นทีละบรรทัด (หน่วงด้วย --sp-d) */
+.sp-anim-up { animation: sp-fade-up 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: var(--sp-d, 0ms); }
+.sp-anim-pop { animation: sp-pop 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: var(--sp-d, 0ms); }
+/* โลโก้ลอยขึ้นลงช้า ๆ */
+.sp-float { animation: sp-float 6s ease-in-out infinite; }
+
+/* hero: วงกลมแสงจาง ๆ ลอยไปมาด้านหลัง */
+.sp-hero { position: relative; overflow: hidden; isolation: isolate; }
+.sp-hero::before,
+.sp-hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 70%);
+}
+.sp-hero::before { width: 420px; height: 420px; top: -140px; right: -80px; animation: sp-drift 14s ease-in-out infinite; }
+.sp-hero::after { width: 320px; height: 320px; bottom: -160px; left: 8%; animation: sp-drift 18s ease-in-out infinite reverse; }
+
+/* การ์ดที่เป็นลิงก์: ยกขึ้นเล็กน้อยเมื่อชี้ */
+.sp-card { transition: box-shadow 0.3s ease, transform 0.3s ease; }
+a.sp-card:hover { transform: translateY(-4px); }
+
+/* เลื่อนจอแล้วค่อย ๆ ปรากฏ: การ์ด (.sp-card) และสิ่งที่ใส่ .sp-reveal
+   ซ่อนเฉพาะเมื่อ JavaScript ทำงาน (คลาส sp-js บน <html>) — ปิด JS เนื้อหายังแสดงครบ
+   ScrollReveal.tsx จะใส่ .sp-in เมื่อเลื่อนมาถึง */
+.sp-js :where(.sp-card, .sp-reveal):not(.sp-in) { opacity: 0; transform: translateY(28px); }
+.sp-revealing {
+  transition: opacity 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+  transition-delay: var(--sp-d, 0ms) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-anim-up,
+  .sp-anim-pop,
+  .sp-float,
+  .sp-hero::before,
+  .sp-hero::after { animation: none; }
+  .sp-js :where(.sp-card, .sp-reveal):not(.sp-in) { opacity: 1; transform: none; }
+  a.sp-card:hover { transform: none; }
+}
+
 /* ปุ่ม/ลิงก์เน้น สีส้ม */
 .sp-accent {
   background: var(--brand);

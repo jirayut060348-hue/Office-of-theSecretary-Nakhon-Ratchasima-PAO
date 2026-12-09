@@ -3,6 +3,7 @@ import { Sarabun } from "next/font/google";
 import { getLayoutData } from "@/lib/site";
 import { resolveTheme, themeCssVars } from "@/lib/themes";
 import { safeHref } from "@/lib/url";
+import ScrollReveal from "@/components/ScrollReveal";
 import "./globals.css";
 
 // ฟอนต์ Sarabun (ฟอนต์ราชการไทย) — โหลดผ่าน next/font เก็บไฟล์ไว้ในเว็บเอง ไม่กระพริบ
@@ -40,8 +41,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const themeVars = themeCssVars(resolveTheme(s?.theme, s?.primaryColor)) as React.CSSProperties;
 
   return (
-    <html lang={lang} className={sarabun.variable} style={themeVars}>
-      <body>{children}</body>
+    // suppressHydrationWarning: สคริปต์ด้านล่างเติมคลาส sp-js ให้ <html> ก่อน React โหลด
+    <html lang={lang} className={sarabun.variable} style={themeVars} suppressHydrationWarning>
+      <head>
+        {/* บอก CSS ว่า JS ทำงาน → ซ่อนการ์ดไว้รออนิเมชั่นเลื่อนจอ (ไม่มี JS = แสดงปกติ) */}
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('sp-js')" }} />
+      </head>
+      <body>
+        {children}
+        <ScrollReveal />
+      </body>
     </html>
   );
 }

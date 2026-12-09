@@ -3,6 +3,9 @@ import { getLayoutData } from "@/lib/site";
 import { pick } from "@/lib/i18n";
 import { safeHref } from "@/lib/url";
 
+/** หน่วงเวลาอนิเมชั่น (ms) — ใช้กับ .sp-anim-up / .sp-anim-pop ใน globals.css */
+const d = (ms: number) => ({ "--sp-d": `${ms}ms` }) as React.CSSProperties;
+
 /** ส่วนหัวหน้าแรก — ชื่อเว็บ/คำอธิบาย/โลโก้/รูปพื้นหลัง อ่านจากตั้งค่าเว็บตามภาษาที่แสดง */
 export default async function Hero() {
   const { setting: s, name, nameAlt, logo, lang, t, menus } = await getLayoutData();
@@ -38,20 +41,22 @@ export default async function Hero() {
         }
       >
         <div className="max-w-6xl mx-auto px-4 pt-12 pb-24 sm:pt-16 sm:pb-28 flex flex-col md:flex-row items-center gap-6 md:gap-10 text-center md:text-left">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={logo}
-            alt={name}
-            className="w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-white object-contain shadow-2xl ring-4 ring-white/30 shrink-0"
-          />
+          <div className="sp-anim-pop shrink-0">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={logo}
+              alt={name}
+              className="sp-float w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-white object-contain shadow-2xl ring-4 ring-white/30"
+            />
+          </div>
           <div className="min-w-0">
-            <p className="inline-block text-xs sm:text-sm font-medium bg-white/15 rounded-full px-3 py-1 mb-3">
+            <p className="sp-anim-up inline-block text-xs sm:text-sm font-medium bg-white/15 rounded-full px-3 py-1 mb-3" style={d(100)}>
               {t.welcome}
             </p>
-            <h1 className="text-2xl sm:text-4xl font-bold leading-snug text-balance">{name}</h1>
-            {nameAlt && <p className="mt-2 text-white/85 text-sm sm:text-base">{nameAlt}</p>}
-            {description && <p className="mt-4 text-white/80 text-sm sm:text-base max-w-2xl">{description}</p>}
-            <div className="mt-6 flex flex-wrap justify-center md:justify-start gap-3">
+            <h1 className="sp-anim-up text-2xl sm:text-4xl font-bold leading-snug text-balance" style={d(200)}>{name}</h1>
+            {nameAlt && <p className="sp-anim-up mt-2 text-white/85 text-sm sm:text-base" style={d(300)}>{nameAlt}</p>}
+            {description && <p className="sp-anim-up mt-4 text-white/80 text-sm sm:text-base max-w-2xl" style={d(400)}>{description}</p>}
+            <div className="sp-anim-up mt-6 flex flex-wrap justify-center md:justify-start gap-3" style={d(500)}>
               <Link
                 href="/eservice"
                 className="px-5 py-2.5 rounded-lg bg-white text-brand-deep font-semibold shadow hover:bg-cream transition-colors"
@@ -72,8 +77,8 @@ export default async function Hero() {
       {/* ทางลัดบริการ — วางทับขอบล่างของ hero */}
       <nav aria-label={t.quickLinks} className="relative z-10 max-w-6xl mx-auto px-4 -mt-14 sm:-mt-16">
         <ul className="grid grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-3 bg-white rounded-2xl shadow-lg border border-line p-2 sm:p-3">
-          {quickLinks.map((q) => (
-            <li key={q.href}>
+          {quickLinks.map((q, i) => (
+            <li key={q.href} className="sp-anim-pop" style={d(550 + i * 70)}>
               <Link
                 href={q.href}
                 className="h-full flex flex-col items-center justify-center gap-1.5 rounded-xl px-2 py-3 sm:py-4 text-center hover:bg-cream transition-colors group"

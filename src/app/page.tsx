@@ -160,7 +160,7 @@ export default async function Home() {
                   href={safeHref(ag.websiteUrl)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-3 rounded-xl border border-line bg-cream p-4 hover:border-brand hover:shadow-md transition group"
+                  className="sp-reveal flex items-center gap-3 rounded-xl border border-line bg-cream p-4 hover:border-brand hover:shadow-md hover:-translate-y-1 transition duration-300 group"
                 >
                   {agLogo ? (
                     // eslint-disable-next-line @next/next/no-img-element
