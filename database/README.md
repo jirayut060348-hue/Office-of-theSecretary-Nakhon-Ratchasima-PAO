@@ -4,6 +4,26 @@
 > ไฟล์ dump มีอีเมลและรหัสผ่าน (แบบ hash) ของสมาชิก — `.gitignore` กัน `/database/*.sql` ไว้แล้ว
 > เก็บไฟล์ไว้ในเครื่อง หรือส่งต่อทางช่องทางส่วนตัว (เช่น Google Drive ที่แชร์เฉพาะคน, USB) เท่านั้น
 
+## ไฟล์เนื้อหาใน repo: `koratpao_sp_content.sql`
+
+ไฟล์นี้ **ขึ้น repo ได้** เพราะมีแค่เนื้อหาเว็บ (ข่าว กิจกรรม บุคลากร ผังโครงสร้าง เอกสาร ตั้งค่าเว็บ ฯลฯ)
+ตาราง `User` มีแต่โครงสร้าง **ไม่มีแถวข้อมูล** (ไม่มีอีเมล/รหัสผ่านของสมาชิก) · รูปที่อัปโหลดอยู่ใน `public/uploads` (ขึ้น repo อยู่แล้ว)
+
+อัปเดตไฟล์นี้หลังแก้ข้อมูลในหลังบ้าน (รันที่โฟลเดอร์โปรเจกต์ — ระวังเครื่องหมาย `\"` ต้องพิมพ์ตามนี้ใน PowerShell 5.1):
+
+```powershell
+& "C:\Program Files\PostgreSQL\17\bin\pg_dump.exe" -U postgres -d koratpao_sp --no-owner --no-privileges --clean --if-exists --encoding=UTF8 '--exclude-table-data=public.\"User\"' -f database\koratpao_sp_content.sql
+```
+
+ตรวจก่อน commit ว่าไม่มี hash รหัสผ่านหลุด (ต้องได้ `0`):
+
+```powershell
+(Select-String -Path database\koratpao_sp_content.sql -Pattern '\$2[aby]\$').Count
+```
+
+กู้คืนบนเครื่องใหม่: รัน `psql ... -f database\koratpao_sp_content.sql` (เหมือนหัวข้อด้านล่าง) แล้วสร้างบัญชี admin ใหม่
+(เช่น `npx prisma db seed` — seed อาจเพิ่มข้อมูลตัวอย่างด้วย ตรวจดูหลังรัน)
+
 ## สำรองข้อมูล (สร้างไฟล์ dump ในเครื่อง)
 
 เปิด PowerShell ที่โฟลเดอร์โปรเจกต์ แล้วรัน (เปลี่ยนเลขเวอร์ชัน 17 ให้ตรงกับที่ติดตั้ง):

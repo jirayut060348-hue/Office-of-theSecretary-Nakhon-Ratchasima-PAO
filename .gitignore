@@ -22,6 +22,8 @@
 # database dumps: มีอีเมลและ hash รหัสผ่านของสมาชิก — ห้าม commit
 /database/*.sql
 *.dump
+# ยกเว้น: ไฟล์เนื้อหาอย่างเดียว (ไม่มีข้อมูลบัญชีผู้ใช้) — ดู database/README.md
+!/database/koratpao_sp_content.sql
 
 # typescript
 *.tsbuildinfo
