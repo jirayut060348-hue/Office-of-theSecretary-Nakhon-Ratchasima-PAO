@@ -16,6 +16,8 @@ const TYPES: Record<string, string> = {
   ".png": "image/png",
   ".gif": "image/gif",
   ".pdf": "application/pdf",
+  ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
 };
 
 const ROOT = path.join(process.cwd(), "public", "uploads");

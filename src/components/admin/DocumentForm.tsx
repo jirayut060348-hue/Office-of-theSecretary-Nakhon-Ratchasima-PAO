@@ -1,7 +1,7 @@
 import Link from "next/link";
 import ActionForm from "./ActionForm";
 import { saveDocument } from "@/app/admin/documents/actions";
-import ImageUpload from "./ImageUpload";
+import DocumentFileFields from "./DocumentFileFields";
 
 type Document = {
   id: string;
@@ -48,29 +48,18 @@ export default function DocumentForm({ document }: { document?: Document }) {
           </datalist>
         </div>
         <div>
-          <label className="block text-sm text-slate-600 mb-1">ประเภทไฟล์</label>
-          <select name="fileType" defaultValue={document?.fileType ?? "PDF"} className={input}>
-            <option value="PDF">PDF</option>
-            <option value="DOCX">DOCX</option>
-            <option value="XLSX">XLSX</option>
-          </select>
-        </div>
-      </div>
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <label className="block text-sm text-slate-600 mb-1">ขนาดไฟล์ (ข้อความ)</label>
-          <input name="fileSize" defaultValue={document?.fileSize ?? ""} placeholder="เช่น 2.4 MB" className={input} />
-        </div>
-        <div>
           <label className="block text-sm text-slate-600 mb-1">วันที่เผยแพร่</label>
           <input name="publishedAt" type="date" defaultValue={toDateInput(document?.publishedAt ?? null)} className={input} />
         </div>
       </div>
-      <div>
-        <label className="block text-sm text-slate-600 mb-1">URL ไฟล์เอกสาร *</label>
-        <input name="fileUrl" required defaultValue={document?.fileUrl} placeholder="/uploads/documents/... หรือ https://..." className={input} />
-        <p className="text-xs text-slate-400 mt-1">อัปโหลดไฟล์แล้ววาง URL ที่ได้ หรือกรอกลิงก์ไฟล์โดยตรง</p>
-      </div>
+
+      {/* ออนไลน์ (มี Blob) → อัปโหลดตรงไป Blob ไม่ติดขีดจำกัด 4.5 MB · ในเครื่อง → เก็บใน public/uploads */}
+      <DocumentFileFields
+        fileUrl={document?.fileUrl}
+        fileType={document?.fileType}
+        fileSize={document?.fileSize}
+        direct={!!process.env.BLOB_READ_WRITE_TOKEN}
+      />
       <div>
         <label className="block text-sm text-slate-600 mb-1">ลำดับการแสดง</label>
         <input name="sortOrder" type="number" defaultValue={document?.sortOrder ?? 0} className={input} />
