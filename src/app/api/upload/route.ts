@@ -3,6 +3,7 @@ import { randomUUID } from "crypto";
 import { mkdir, writeFile } from "fs/promises";
 import path from "path";
 import sharp from "sharp";
+import { put } from "@vercel/blob";
 import { getCurrentUser } from "@/lib/authz";
 
 export const runtime = "nodejs"; // sharp ต้องใช้ Node runtime
@@ -45,6 +46,18 @@ export async function POST(req: NextRequest) {
     .toBuffer();
 
   const filename = `${randomUUID()}.webp`;
+
+  // บนโฮสต์ (Vercel) ดิสก์เขียนไม่ได้ → เก็บใน Vercel Blob (มี BLOB_READ_WRITE_TOKEN เมื่อเชื่อม Blob store)
+  // ในเครื่อง → เก็บใน public/uploads เหมือนเดิม
+  if (process.env.BLOB_READ_WRITE_TOKEN) {
+    const blob = await put(`uploads/${folder}/${filename}`, optimized, {
+      access: "public",
+      contentType: "image/webp",
+      addRandomSuffix: false, // ชื่อเป็น UUID อยู่แล้ว
+    });
+    return NextResponse.json({ url: blob.url });
+  }
+
   const dir = path.join(process.cwd(), "public", "uploads", folder);
   await mkdir(dir, { recursive: true });
   await writeFile(path.join(dir, filename), optimized);
