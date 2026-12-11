@@ -1,5 +1,6 @@
 import Link from "next/link";
 import ActionForm from "./ActionForm";
+import IconPicker from "./IconPicker";
 import { saveEService } from "@/app/admin/eservice/actions";
 
 type EService = {
@@ -22,15 +23,13 @@ export default function EServiceForm({ service }: { service?: EService }) {
     <ActionForm action={saveEService} className="bg-white rounded-xl border border-line shadow-sm p-6 max-w-2xl space-y-4">
       {service && <input type="hidden" name="id" value={service.id} />}
 
-      <div className="grid grid-cols-[90px_1fr] gap-4">
-        <div>
-          <label className="block text-sm text-slate-600 mb-1">ไอคอน</label>
-          <input name="icon" defaultValue={service?.icon ?? "💻"} maxLength={4} className={`${input} text-center text-xl`} />
-        </div>
-        <div>
-          <label className="block text-sm text-slate-600 mb-1">ชื่อบริการ (ไทย) *</label>
-          <input name="title" required defaultValue={service?.title} className={input} />
-        </div>
+      <div>
+        <label className="block text-sm text-slate-600 mb-1">ไอคอน</label>
+        <IconPicker defaultValue={service?.icon ?? "💻"} />
+      </div>
+      <div>
+        <label className="block text-sm text-slate-600 mb-1">ชื่อบริการ (ไทย) *</label>
+        <input name="title" required defaultValue={service?.title} className={input} />
       </div>
       <div>
         <label className="block text-sm text-slate-600 mb-1">ชื่อบริการ (อังกฤษ)</label>
