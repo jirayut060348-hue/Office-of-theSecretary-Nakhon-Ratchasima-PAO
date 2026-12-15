@@ -58,17 +58,21 @@ export default async function Footer() {
             {credit && <p className="text-stone-400">{credit}</p>}
             <p>© {year} {name}. {t.rightsReserved}</p>
           </div>
-          <ul className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
-            <li><Link href="/privacy-policy" className="hover:text-brand-soft">{t.privacy}</Link></li>
-            <li><Link href="/terms-of-service" className="hover:text-brand-soft">{t.terms}</Link></li>
-            <li>
-              <Link
-                href="/login"
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-white/25 bg-white/5 text-stone-200 font-medium hover:bg-brand hover:border-brand hover:text-white transition-colors"
-              >
-                <span aria-hidden>🔐</span> {t.adminLogin}
-              </Link>
-            </li>
+          <ul className="flex flex-wrap items-center justify-center gap-2">
+            {[
+              { href: "/privacy-policy", label: t.privacy },
+              { href: "/terms-of-service", label: t.terms },
+              { href: "/login", label: t.adminLogin },
+            ].map((l) => (
+              <li key={l.href}>
+                <Link
+                  href={l.href}
+                  className="inline-flex items-center px-3.5 py-1.5 rounded-lg border border-white/25 bg-white/5 text-stone-200 font-medium hover:bg-brand hover:border-brand hover:text-white transition-colors"
+                >
+                  {l.label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </div>
       </div>
