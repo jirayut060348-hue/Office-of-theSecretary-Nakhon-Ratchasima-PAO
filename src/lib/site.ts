@@ -22,13 +22,36 @@ const getMenus = cache(async (): Promise<MenuItem[]> => {
   }
 });
 
+export type SubMenuItem = { href: string; label: string };
+
+/** หัวหน้าฝ่าย (ไม่รวมหัวหน้าสำนัก) → ลิงก์ไปหน้าโครงสร้างฝ่าย /personnel/[id] สำหรับ dropdown เมนูทำเนียบบุคลากร */
+const getDepartments = cache(async () => {
+  try {
+    return await prisma.personnel.findMany({
+      where: { isActive: true, isLead: false },
+      orderBy: [{ sortOrder: "asc" }],
+      select: { id: true, position: true, positionEn: true },
+    });
+  } catch {
+    return [];
+  }
+});
+
 /**
  * ข้อมูลส่วนหัว/ท้ายเว็บที่ใช้ร่วมกันทุกหน้า (cache ต่อ 1 request, มี fallback เมื่อ DB ยังไม่พร้อม)
  * - name / nameAlt: ชื่อเว็บตามภาษาที่แสดง / ชื่อในอีกภาษา
  * - logo: URL โลโก้ที่ตั้งไว้ (ไม่ได้ตั้ง → /logo.png)
  */
 export const getLayoutData = cache(async () => {
-  const [s, menus, { lang, t }] = await Promise.all([getSiteSetting(), getMenus(), getI18n()]);
+  const [s, menus, { lang, t }, depts] = await Promise.all([getSiteSetting(), getMenus(), getI18n(), getDepartments()]);
+  // ชื่อฝ่ายในเมนู: ตัดคำว่า "หัวหน้า" / "Head of" ออกจากตำแหน่ง เช่น "หัวหน้าฝ่ายอำนวยการ" → "ฝ่ายอำนวยการ"
+  const departments: SubMenuItem[] = depts.map((d) => ({
+    href: `/personnel/${d.id}`,
+    label:
+      lang === "en" && d.positionEn
+        ? d.positionEn.replace(/^head of (the )?/i, "")
+        : d.position.replace(/^หัวหน้า/, ""),
+  }));
   const siteName = s?.siteName || SITE_FALLBACK.siteName;
   const siteNameEn = s ? s.siteNameEn : SITE_FALLBACK.siteNameEn;
   return {
@@ -40,5 +63,9 @@ export const getLayoutData = cache(async () => {
     logo: safeHref(s?.logoUrl) ?? DEFAULT_LOGO,
     menus: menus.map((m) => ({ id: m.id, url: m.url, label: pick(lang, m.label, m.labelEn) })),
     langSwitcher: s?.langSwitcher ?? true,
+    /** เมนูย่อย (dropdown) ตาม URL ของเมนูหลัก */
+    submenus: (departments.length
+      ? { "/personnel": [{ href: "/personnel", label: t.personnelAll }, ...departments] }
+      : {}) as Record<string, SubMenuItem[]>,
   };
 });

@@ -9,7 +9,7 @@ import { safeHref } from "@/lib/url";
 
 /** แถบเมนูบนสุด — อ่านชื่อเว็บ/โลโก้/เมนู/ภาษาจากตั้งค่าเว็บเอง + ป๊อปอัพประกาศ (อยู่ในทุกหน้าสาธารณะ) */
 export default async function Navbar() {
-  const [{ name, logo, menus, lang, t, langSwitcher }, activePopups] = await Promise.all([getLayoutData(), getActivePopups()]);
+  const [{ name, logo, menus, submenus, lang, t, langSwitcher }, activePopups] = await Promise.all([getLayoutData(), getActivePopups()]);
 
   const popups: PopupItem[] = activePopups.flatMap((p) => {
     const imageUrl = safeHref(p.imageUrl);
@@ -51,6 +51,7 @@ export default async function Navbar() {
         <div className="flex items-center gap-2">
           <NavMenu
             menus={menus}
+            submenus={submenus}
             labels={{ mainMenu: t.mainMenu, openMenu: t.openMenu, closeMenu: t.closeMenu }}
           />
           {langSwitcher && <LangSwitch lang={lang} label={t.language} />}
