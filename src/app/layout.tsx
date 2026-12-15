@@ -4,6 +4,7 @@ import { getLayoutData } from "@/lib/site";
 import { resolveTheme, themeCssVars } from "@/lib/themes";
 import { safeHref } from "@/lib/url";
 import ScrollReveal from "@/components/ScrollReveal";
+import ChatWidget from "@/components/ChatWidget";
 import "./globals.css";
 
 // ฟอนต์ Sarabun (ฟอนต์ราชการไทย) — โหลดผ่าน next/font เก็บไฟล์ไว้ในเว็บเอง ไม่กระพริบ
@@ -36,7 +37,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const { setting: s, lang } = await getLayoutData();
+  const { setting: s, lang, t } = await getLayoutData();
   // ธีมสีที่เลือกในหลังบ้าน → CSS variables (Tailwind: bg-brand, text-brand-deep, border-line ฯลฯ)
   const themeVars = themeCssVars(resolveTheme(s?.theme, s?.primaryColor)) as React.CSSProperties;
 
@@ -50,6 +51,18 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         {children}
         <ScrollReveal />
+        <ChatWidget
+          labels={{
+            title: t.chatTitle,
+            subtitle: t.chatSubtitle,
+            open: t.chatOpen,
+            close: t.chatClose,
+            placeholder: t.chatPlaceholder,
+            send: t.chatSend,
+            reset: t.chatReset,
+            error: t.chatError,
+          }}
+        />
       </body>
     </html>
   );
