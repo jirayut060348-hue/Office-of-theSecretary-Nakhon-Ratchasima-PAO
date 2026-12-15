@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { assertAuth } from "@/lib/authz";
 import { readUrl } from "@/lib/url";
 import { runAction, type ActionResult } from "@/lib/action";
+import { readDepartmentId } from "@/lib/departments";
 
 export async function saveDocument(formData: FormData): Promise<ActionResult> {
   return runAction(async () => {
@@ -22,6 +23,7 @@ export async function saveDocument(formData: FormData): Promise<ActionResult> {
       publishedAt: dateRaw ? new Date(dateRaw) : new Date(),
       sortOrder: Number(formData.get("sortOrder") || 0),
       isActive: formData.get("isActive") === "on",
+      departmentId: await readDepartmentId(formData),
     };
     if (!data.title || !data.category || !data.fileUrl)
       throw new Error("กรุณากรอกชื่อเอกสาร หมวด และไฟล์");
@@ -33,6 +35,7 @@ export async function saveDocument(formData: FormData): Promise<ActionResult> {
 
     revalidatePath("/admin/documents");
     revalidatePath("/documents");
+    revalidatePath("/departments", "layout");
     redirect("/admin/documents");
   });
 }

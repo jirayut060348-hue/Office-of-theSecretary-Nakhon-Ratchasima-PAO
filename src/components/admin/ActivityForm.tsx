@@ -3,6 +3,7 @@ import ActionForm from "./ActionForm";
 import { saveActivity } from "@/app/admin/activities/actions";
 import MultiImageUpload from "./MultiImageUpload";
 import { toDateInput } from "@/lib/date";
+import DepartmentSelect from "./DepartmentSelect";
 
 type Activity = {
   id: string;
@@ -15,6 +16,7 @@ type Activity = {
   isActive: boolean;
   imageUrl: string | null;
   images: { imageUrl: string }[];
+  departmentId?: string | null;
 };
 
 const input =
@@ -63,6 +65,7 @@ export default function ActivityForm({ activity }: { activity?: Activity }) {
           <input name="location" defaultValue={activity?.location ?? ""} placeholder="เช่น ลานย่าโม" className={input} />
         </div>
       </div>
+      <DepartmentSelect defaultValue={activity?.departmentId} hint="กิจกรรมนี้จะแสดงในหน้าของฝ่ายที่เลือก" />
       <div>
         <label className="block text-sm text-slate-600 mb-1">เนื้อหา (ไทย) *</label>
         <textarea name="description" required rows={6} defaultValue={activity?.description} className={input} />

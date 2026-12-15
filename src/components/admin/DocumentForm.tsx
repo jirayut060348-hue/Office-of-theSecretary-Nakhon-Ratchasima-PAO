@@ -2,6 +2,7 @@ import Link from "next/link";
 import ActionForm from "./ActionForm";
 import { saveDocument } from "@/app/admin/documents/actions";
 import DocumentFileFields from "./DocumentFileFields";
+import DepartmentSelect from "./DepartmentSelect";
 
 type Document = {
   id: string;
@@ -14,6 +15,7 @@ type Document = {
   publishedAt: Date;
   sortOrder: number;
   isActive: boolean;
+  departmentId?: string | null;
 };
 
 const input =
@@ -52,6 +54,8 @@ export default function DocumentForm({ document }: { document?: Document }) {
           <input name="publishedAt" type="date" defaultValue={toDateInput(document?.publishedAt ?? null)} className={input} />
         </div>
       </div>
+
+      <DepartmentSelect defaultValue={document?.departmentId} hint="เอกสารนี้จะแสดงในหน้าของฝ่ายที่เลือก (ยังอยู่ในหน้าเอกสารดาวน์โหลดตามเดิม)" />
 
       {/* ออนไลน์ (มี Blob) → อัปโหลดตรงไป Blob ไม่ติดขีดจำกัด 4.5 MB · ในเครื่อง → เก็บใน public/uploads */}
       <DocumentFileFields

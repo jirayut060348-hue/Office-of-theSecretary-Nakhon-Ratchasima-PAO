@@ -2,6 +2,7 @@ import Link from "next/link";
 import ActionForm from "./ActionForm";
 import { saveSystem } from "@/app/admin/systems/actions";
 import ImageUpload from "./ImageUpload";
+import DepartmentSelect from "./DepartmentSelect";
 
 type System = {
   id: string;
@@ -11,6 +12,7 @@ type System = {
   systemUrl: string;
   sortOrder: number;
   isActive: boolean;
+  departmentId?: string | null;
 };
 
 const input =
@@ -33,6 +35,7 @@ export default function SystemForm({ system }: { system?: System }) {
         <label className="block text-sm text-slate-600 mb-1">URL ของระบบ *</label>
         <input name="systemUrl" required type="url" defaultValue={system?.systemUrl} placeholder="https://..." className={input} />
       </div>
+      <DepartmentSelect defaultValue={system?.departmentId} hint="ระบบนี้จะแสดงในหน้าของฝ่ายที่เลือก (ยังแสดงบนหน้าแรกตามเดิม)" />
       <div>
         <label className="block text-sm text-slate-600 mb-1">ลำดับการแสดง</label>
         <input name="sortOrder" type="number" defaultValue={system?.sortOrder ?? 0} className={input} />

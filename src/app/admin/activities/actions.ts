@@ -7,6 +7,7 @@ import { assertAuth } from "@/lib/authz";
 import { isSafeUrl } from "@/lib/url";
 import { parseDateInput } from "@/lib/date";
 import { runAction, type ActionResult } from "@/lib/action";
+import { readDepartmentId } from "@/lib/departments";
 
 function parseGallery(raw: string): string[] {
   try {
@@ -45,6 +46,7 @@ export async function saveActivity(formData: FormData): Promise<ActionResult> {
       imageUrl: gallery[0] ?? null, // รูปแรก = รูปปก
       eventDate,
       isActive: formData.get("isActive") === "on",
+      departmentId: await readDepartmentId(formData),
     };
 
     if (!data.title || !data.description) throw new Error("กรุณากรอกหัวข้อและเนื้อหา");
@@ -64,6 +66,7 @@ export async function saveActivity(formData: FormData): Promise<ActionResult> {
     revalidatePath("/admin/activities");
     revalidatePath("/activities", "layout");
     revalidatePath("/");
+    revalidatePath("/departments", "layout");
     redirect("/admin/activities");
   });
 }

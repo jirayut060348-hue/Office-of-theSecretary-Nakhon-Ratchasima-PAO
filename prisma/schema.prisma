@@ -91,7 +91,11 @@ model Activity {
 
   images       ActivityImage[]            // แกลเลอรีรูปหลายรูป
 
+  departmentId String?                    // ฝ่ายที่จัดกิจกรรม (หัวหน้าฝ่ายใน Personnel) — แสดงในหน้า /departments/[id]
+  department   Personnel? @relation("DeptActivities", fields: [departmentId], references: [id], onDelete: SetNull)
+
   @@index([isActive, eventDate])
+  @@index([departmentId])
 }
 
 model ActivityImage {
@@ -116,7 +120,11 @@ model OnlineSystem {
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
+  departmentId String?                    // ฝ่ายที่ดูแลระบบ (หัวหน้าฝ่ายใน Personnel)
+  department   Personnel? @relation("DeptSystems", fields: [departmentId], references: [id], onDelete: SetNull)
+
   @@index([isActive, sortOrder])
+  @@index([departmentId])
 }
 
 // ---------------------------------------------------------------------
@@ -188,6 +196,10 @@ model Personnel {
   structureTitleEn  String?
   structureImageUrl String?                 // (เดิม) รูปผังโครงสร้างฝ่าย — แสดงเมื่อยังไม่มีรายชื่อใน structureMembers
   structureMembers  StructureMember[]       // ผังโครงสร้างฝ่าย (รายชื่อ + รูป) — แก้ไขได้เฉพาะ ADMIN
+  // หัวหน้าฝ่าย (isLead = false) ใช้เป็น "ฝ่าย" ด้วย — กิจกรรม/เอกสาร/ระบบ ผูกกับฝ่ายผ่าน departmentId
+  deptActivities Activity[]     @relation("DeptActivities")
+  deptDocuments  Document[]     @relation("DeptDocuments")
+  deptSystems    OnlineSystem[] @relation("DeptSystems")
   isLead      Boolean  @default(false)      // เป็นหัวหน้าสำนักปลัด (แสดงบนสุด)
   isActive    Boolean  @default(true)
   sortOrder   Int      @default(0)
@@ -234,7 +246,11 @@ model Document {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
+  departmentId String?                      // ฝ่ายเจ้าของเอกสาร (หัวหน้าฝ่ายใน Personnel)
+  department   Personnel? @relation("DeptDocuments", fields: [departmentId], references: [id], onDelete: SetNull)
+
   @@index([isActive, category, publishedAt])
+  @@index([departmentId])
 }
 
 // ---------------------------------------------------------------------
