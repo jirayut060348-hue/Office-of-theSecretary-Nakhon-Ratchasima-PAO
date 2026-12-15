@@ -8,7 +8,7 @@ import { safeHref } from "@/lib/url";
 type MenuItem = { id: string; label: string; url: string };
 
 /** เมนูหลัก: จอใหญ่แสดงเป็นแถว / จอเล็กเป็นปุ่ม ☰ เปิด-ปิด + ไฮไลต์หน้าปัจจุบัน */
-type Labels = { mainMenu: string; openMenu: string; closeMenu: string; login: string; loginStaff: string };
+type Labels = { mainMenu: string; openMenu: string; closeMenu: string };
 
 export default function NavMenu({ menus, labels }: { menus: MenuItem[]; labels: Labels }) {
   const pathname = usePathname();
@@ -45,13 +45,6 @@ export default function NavMenu({ menus, labels }: { menus: MenuItem[]; labels: 
         ))}
       </nav>
 
-      <Link
-        href="/login"
-        className="hidden sm:inline-flex shrink-0 items-center gap-1.5 px-4 py-2 rounded-lg bg-white text-brand-deep text-sm font-semibold shadow-sm hover:bg-cream transition-colors"
-      >
-        <span aria-hidden>🔐</span> {labels.login}
-      </Link>
-
       {/* ปุ่มเมนูมือถือ */}
       <button
         type="button"
@@ -84,14 +77,6 @@ export default function NavMenu({ menus, labels }: { menus: MenuItem[]; labels: 
                 </Link>
               </li>
             ))}
-            <li className="py-3">
-              <Link
-                href="/login"
-                className="block text-center px-4 py-2.5 rounded-lg sp-gradient text-white font-semibold"
-              >
-                🔐 {labels.loginStaff}
-              </Link>
-            </li>
           </ul>
         </nav>
       )}

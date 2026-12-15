@@ -51,7 +51,7 @@ export default async function Navbar() {
         <div className="flex items-center gap-2">
           <NavMenu
             menus={menus}
-            labels={{ mainMenu: t.mainMenu, openMenu: t.openMenu, closeMenu: t.closeMenu, login: t.login, loginStaff: t.loginStaff }}
+            labels={{ mainMenu: t.mainMenu, openMenu: t.openMenu, closeMenu: t.closeMenu }}
           />
           {langSwitcher && <LangSwitch lang={lang} label={t.language} />}
         </div>
