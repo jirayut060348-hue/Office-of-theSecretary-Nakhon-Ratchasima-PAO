@@ -72,7 +72,11 @@ export default async function PersonnelPage() {
             {groups.map((g) => (
               <div key={g.dept} className="mb-10">
                 <h2 className="text-brand-deep font-semibold text-lg mb-4 pl-3 border-l-4 border-brand">{g.dept}</h2>
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
+                {/* จอใหญ่: ทุกคนในฝ่ายอยู่แถวเดียวกัน (สูงสุด 6 คนต่อแถว) */}
+                <div
+                  className="grid grid-cols-2 sm:grid-cols-3 lg:[grid-template-columns:repeat(var(--cols),minmax(0,1fr))] gap-4"
+                  style={{ "--cols": Math.min(Math.max(g.items.length, 4), 6) } as React.CSSProperties}
+                >
                   {g.items.map((p) => (
                     <PersonCard key={p.id} p={p} />
                   ))}
