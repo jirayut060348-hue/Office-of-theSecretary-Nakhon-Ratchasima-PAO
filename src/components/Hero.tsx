@@ -8,7 +8,7 @@ const d = (ms: number) => ({ "--sp-d": `${ms}ms` }) as React.CSSProperties;
 
 /** ส่วนหัวหน้าแรก — ชื่อเว็บ/คำอธิบาย/โลโก้/รูปพื้นหลัง อ่านจากตั้งค่าเว็บตามภาษาที่แสดง */
 export default async function Hero() {
-  const { setting: s, name, nameAlt, logo, lang, t, menus } = await getLayoutData();
+  const { setting: s, name, nameAlt, logo, lang, t, menus, departments } = await getLayoutData();
   const description = pick(lang, s?.description, s?.descriptionEn);
   const headerImage = safeHref(s?.headerImageUrl);
 
@@ -70,6 +70,24 @@ export default async function Hero() {
                 {t.latestNews}
               </Link>
             </div>
+
+            {/* ปุ่มฝ่ายต่าง ๆ → หน้าโครงสร้างบุคลากรของฝ่ายนั้น */}
+            {departments.length > 0 && (
+              <div className="sp-anim-up mt-6" style={d(600)}>
+                <p className="text-xs sm:text-sm text-white/80 mb-2">{t.deptStructures}</p>
+                <div className="flex flex-wrap justify-center md:justify-start gap-2">
+                  {departments.map((dep) => (
+                    <Link
+                      key={dep.href}
+                      href={dep.href}
+                      className="px-4 py-2 rounded-full bg-white/15 border border-white/40 text-sm font-medium text-white backdrop-blur-sm hover:bg-white hover:text-brand-deep transition-colors"
+                    >
+                      {dep.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>

@@ -63,6 +63,8 @@ export const getLayoutData = cache(async () => {
     logo: safeHref(s?.logoUrl) ?? DEFAULT_LOGO,
     menus: menus.map((m) => ({ id: m.id, url: m.url, label: pick(lang, m.label, m.labelEn) })),
     langSwitcher: s?.langSwitcher ?? true,
+    /** ฝ่ายต่าง ๆ → หน้าโครงสร้างฝ่าย (ใช้ใน dropdown เมนู และปุ่มบนหน้าแรก) */
+    departments,
     /** เมนูย่อย (dropdown) ตาม URL ของเมนูหลัก */
     submenus: (departments.length
       ? { "/personnel": [{ href: "/personnel", label: t.personnelAll }, ...departments] }
