@@ -3,15 +3,17 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { assertAuth } from "@/lib/authz";
+import { assertDeptScope } from "@/lib/authz";
 import { readUrl } from "@/lib/url";
 import { runAction, type ActionResult } from "@/lib/action";
-import { readDepartmentId } from "@/lib/departments";
+import { assertOwned, resolveDepartmentId } from "@/lib/departments";
 
 export async function saveDocument(formData: FormData): Promise<ActionResult> {
   return runAction(async () => {
-    await assertAuth();
+    const scope = await assertDeptScope("documents");
     const id = String(formData.get("id") || "");
+    if (id) assertOwned(scope, await prisma.document.findUnique({ where: { id }, select: { departmentId: true } }));
+
     const dateRaw = String(formData.get("publishedAt") || "").trim();
     const data = {
       title: String(formData.get("title") || "").trim(),
@@ -23,7 +25,7 @@ export async function saveDocument(formData: FormData): Promise<ActionResult> {
       publishedAt: dateRaw ? new Date(dateRaw) : new Date(),
       sortOrder: Number(formData.get("sortOrder") || 0),
       isActive: formData.get("isActive") === "on",
-      departmentId: await readDepartmentId(formData),
+      departmentId: await resolveDepartmentId(scope, formData),
     };
     if (!data.title || !data.category || !data.fileUrl)
       throw new Error("กรุณากรอกชื่อเอกสาร หมวด และไฟล์");
@@ -42,12 +44,14 @@ export async function saveDocument(formData: FormData): Promise<ActionResult> {
 
 export async function deleteDocument(formData: FormData): Promise<ActionResult> {
   return runAction(async () => {
-    await assertAuth();
+    const scope = await assertDeptScope("documents");
     const id = String(formData.get("id") || "");
     if (id) {
+      assertOwned(scope, await prisma.document.findUnique({ where: { id }, select: { departmentId: true } }));
       await prisma.document.delete({ where: { id } });
       revalidatePath("/admin/documents");
       revalidatePath("/documents");
+      revalidatePath("/departments", "layout");
     }
   });
 }

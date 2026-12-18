@@ -26,13 +26,20 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
+  // ใช้กับบทบาท MEMBER เท่านั้น: ฝ่ายที่ดูแล (หัวหน้าฝ่ายในทำเนียบบุคลากร)
+  departmentId String?
+  department   Personnel? @relation("DeptMembers", fields: [departmentId], references: [id], onDelete: SetNull)
+
   news       News[]
   activities Activity[]
+
+  @@index([departmentId])
 }
 
 enum Role {
   ADMIN
   EDITOR
+  MEMBER // สมาชิกฝ่าย: จัดการกิจกรรม/เอกสาร/ระบบออนไลน์ เฉพาะฝ่ายตัวเอง
 }
 
 // ---------------------------------------------------------------------
@@ -200,6 +207,7 @@ model Personnel {
   deptActivities Activity[]     @relation("DeptActivities")
   deptDocuments  Document[]     @relation("DeptDocuments")
   deptSystems    OnlineSystem[] @relation("DeptSystems")
+  deptMembers    User[]         @relation("DeptMembers")
   isLead      Boolean  @default(false)      // เป็นหัวหน้าสำนักปลัด (แสดงบนสุด)
   isActive    Boolean  @default(true)
   sortOrder   Int      @default(0)

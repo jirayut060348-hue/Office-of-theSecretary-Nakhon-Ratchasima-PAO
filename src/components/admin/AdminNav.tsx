@@ -6,7 +6,15 @@ import { useEffect, useState } from "react";
 
 type Item = { href: string; label: string; icon: string };
 
-// เมนูเนื้อหา — สมาชิก (EDITOR) และผู้ดูแล (ADMIN) เข้าได้
+// เมนูของสมาชิกฝ่าย (MEMBER) — เฉพาะงานของฝ่ายตัวเอง
+const MEMBER_NAV: Item[] = [
+  { href: "/admin", label: "แดชบอร์ด", icon: "🏠" },
+  { href: "/admin/activities", label: "กิจกรรมของฝ่าย", icon: "📷" },
+  { href: "/admin/documents", label: "เอกสารของฝ่าย", icon: "📄" },
+  { href: "/admin/systems", label: "ระบบที่ให้บริการ", icon: "⚙" },
+];
+
+// เมนูเนื้อหา — เจ้าหน้าที่ (EDITOR) และผู้ดูแล (ADMIN) เข้าได้
 const NAV: Item[] = [
   { href: "/admin", label: "แดชบอร์ด", icon: "🏠" },
   { href: "/admin/news", label: "ข่าวประชาสัมพันธ์", icon: "📰" },
@@ -32,13 +40,15 @@ const ADMIN_NAV: Item[] = [
  * - ไฮไลต์เมนูของหน้าปัจจุบัน
  */
 export default function AdminNav({
-  isAdmin,
+  role,
+  roleText,
   userName,
   userLine,
   signOutSlot,
   logo = "/logo.png",
 }: {
-  isAdmin: boolean;
+  role: string;
+  roleText: string; // เช่น "ผู้ดูแลระบบ", "สมาชิกฝ่ายอำนวยการ"
   userName: string;
   userLine: string;
   signOutSlot: React.ReactNode; // ฟอร์มออกจากระบบ (server action) ส่งมาจาก layout
@@ -48,8 +58,11 @@ export default function AdminNav({
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [pathname]);
 
+  const isAdmin = role === "ADMIN";
+  const isMember = role === "MEMBER";
+  const mainNav = isMember ? MEMBER_NAV : NAV;
   const active = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname === href || pathname.startsWith(href + "/"));
-  const current = [...NAV, ...ADMIN_NAV].find((n) => active(n.href));
+  const current = [...mainNav, ...(isAdmin ? ADMIN_NAV : [])].find((n) => active(n.href));
 
   const link = (n: Item) => (
     <Link
@@ -79,8 +92,8 @@ export default function AdminNav({
       </Link>
 
       <nav className="flex-1 p-3 space-y-1 overflow-y-auto" aria-label="เมนูหลังบ้าน">
-        <p className="px-3 pt-1 pb-1 text-[11px] uppercase tracking-wider text-stone-500">เนื้อหา</p>
-        {NAV.map(link)}
+        <p className="px-3 pt-1 pb-1 text-[11px] uppercase tracking-wider text-stone-500">{isMember ? "งานของฝ่าย" : "เนื้อหา"}</p>
+        {mainNav.map(link)}
         {isAdmin && (
           <>
             <p className="px-3 pt-4 pb-1 text-[11px] uppercase tracking-wider text-stone-500">ผู้ดูแลระบบ</p>
@@ -99,8 +112,12 @@ export default function AdminNav({
             <div className="text-[11px] text-stone-400 truncate">{userLine}</div>
           </div>
         </div>
-        <span className={`mx-3 inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full ${isAdmin ? "bg-amber-400 text-amber-950" : "bg-white/15 text-white"}`}>
-          {isAdmin ? "ผู้ดูแลระบบ" : "สมาชิก (เจ้าหน้าที่)"}
+        <span
+          className={`mx-3 inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+            isAdmin ? "bg-amber-400 text-amber-950" : isMember ? "bg-sky-300 text-sky-950" : "bg-white/15 text-white"
+          }`}
+        >
+          {roleText}
         </span>
         <div className="mt-2">{signOutSlot}</div>
       </div>

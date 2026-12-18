@@ -1,7 +1,8 @@
 import Link from "next/link";
 import DeleteButton from "@/components/admin/DeleteButton";
 import { prisma } from "@/lib/prisma";
-import { requireAdminPage } from "@/lib/authz";
+import { requireAdminPage, roleLabel } from "@/lib/authz";
+import { deptName } from "@/lib/departments";
 import { deleteUser } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -14,9 +15,34 @@ function thaiDate(d: Date) {
   }
 }
 
-export default async function UsersListPage() {
+const BADGE: Record<string, string> = {
+  ADMIN: "text-amber-800 bg-amber-50",
+  EDITOR: "text-slate-600 bg-slate-100",
+  MEMBER: "text-sky-800 bg-sky-50",
+};
+
+export default async function UsersListPage({ searchParams }: { searchParams: Promise<{ dept?: string }> }) {
   const me = await requireAdminPage();
-  const users = await prisma.user.findMany({ orderBy: { createdAt: "asc" } });
+  const { dept } = await searchParams;
+
+  const [users, departments] = await Promise.all([
+    prisma.user.findMany({
+      where: dept ? { role: "MEMBER", departmentId: dept } : {},
+      orderBy: [{ role: "asc" }, { createdAt: "asc" }],
+      include: { department: { select: { position: true } } },
+    }),
+    // สรุปจำนวนสมาชิกแต่ละฝ่าย
+    prisma.personnel.findMany({
+      where: { isLead: false },
+      orderBy: [{ isActive: "desc" }, { sortOrder: "asc" }],
+      select: { id: true, position: true, _count: { select: { deptMembers: { where: { role: "MEMBER" } } } } },
+    }),
+  ]);
+
+  const chip = (active: boolean) =>
+    `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm border transition-colors ${
+      active ? "sp-gradient text-white border-transparent" : "bg-white border-line text-slate-600 hover:border-brand"
+    }`;
 
   return (
     <div>
@@ -27,12 +53,26 @@ export default async function UsersListPage() {
         </Link>
       </div>
 
+      {/* บทบาทแต่ละฝ่าย */}
+      <section className="mb-5" aria-label="กรองตามฝ่าย">
+        <p className="text-sm text-slate-500 mb-2">สมาชิกแต่ละฝ่าย</p>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/admin/users" className={chip(!dept)}>ทั้งหมด</Link>
+          {departments.map((d) => (
+            <Link key={d.id} href={`/admin/users?dept=${d.id}`} className={chip(dept === d.id)}>
+              {deptName(d.position)}
+              <span className="text-xs opacity-75">({d._count.deptMembers})</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
       <div className="bg-white rounded-xl border border-line shadow-sm overflow-x-auto">
-        <table className="w-full min-w-[640px] text-sm">
+        <table className="w-full min-w-[720px] text-sm">
           <thead className="bg-cream text-slate-600 text-left">
             <tr>
               <th className="px-4 py-3 font-medium">ชื่อ / อีเมล</th>
-              <th className="px-4 py-3 font-medium w-40">บทบาท</th>
+              <th className="px-4 py-3 font-medium w-64">บทบาท</th>
               <th className="px-4 py-3 font-medium w-24">สถานะ</th>
               <th className="px-4 py-3 font-medium w-32">สร้างเมื่อ</th>
               <th className="px-4 py-3 font-medium w-32 text-right">จัดการ</th>
@@ -41,7 +81,9 @@ export default async function UsersListPage() {
           <tbody className="divide-y divide-cream-deep">
             {users.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-slate-400">ยังไม่มีสมาชิก</td>
+                <td colSpan={5} className="px-4 py-8 text-center text-slate-400">
+                  {dept ? "ฝ่ายนี้ยังไม่มีสมาชิก" : "ยังไม่มีสมาชิก"}
+                </td>
               </tr>
             )}
             {users.map((u) => (
@@ -57,10 +99,8 @@ export default async function UsersListPage() {
                   </div>
                 </td>
                 <td className="px-4 py-3">
-                  <span className={u.role === "ADMIN"
-                    ? "text-amber-800 bg-amber-50 px-2 py-0.5 rounded-full text-xs"
-                    : "text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full text-xs"}>
-                    {u.role === "ADMIN" ? "ผู้ดูแลระบบ" : "สมาชิก"}
+                  <span className={`${BADGE[u.role] ?? BADGE.EDITOR} px-2 py-0.5 rounded-full text-xs`}>
+                    {roleLabel(u.role, u.department ? deptName(u.department.position) : null)}
                   </span>
                 </td>
                 <td className="px-4 py-3">
@@ -83,9 +123,11 @@ export default async function UsersListPage() {
         </table>
       </div>
 
-      <p className="text-xs text-slate-400 mt-3">
-        สมาชิก (เจ้าหน้าที่) เข้าจัดการเนื้อหาได้ทุกส่วน · ผู้ดูแลระบบจัดการสมาชิกและตั้งค่าเว็บได้เพิ่ม
-      </p>
+      <ul className="text-xs text-slate-500 mt-3 space-y-1">
+        <li><strong className="text-amber-700">ผู้ดูแลระบบ</strong> — ทำได้ทุกอย่าง รวมถึงจัดการสมาชิกและตั้งค่าเว็บ</li>
+        <li><strong className="text-slate-700">เจ้าหน้าที่</strong> — จัดการเนื้อหาทั่วไปได้ทุกฝ่าย (ข่าว กิจกรรม เอกสาร บุคลากร หน่วยงาน ป๊อปอัพ)</li>
+        <li><strong className="text-sky-700">สมาชิกฝ่าย</strong> — เพิ่ม/แก้ไข/ลบ กิจกรรม เอกสาร และระบบที่ให้บริการ ได้เฉพาะฝ่ายของตัวเอง</li>
+      </ul>
     </div>
   );
 }

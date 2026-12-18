@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { deptWhere, requireDeptScopePage } from "@/lib/authz";
 import SystemForm from "@/components/admin/SystemForm";
 
 export const dynamic = "force-dynamic";
@@ -9,8 +10,10 @@ export default async function EditSystemPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const scope = await requireDeptScopePage("systems");
   const { id } = await params;
-  const system = await prisma.onlineSystem.findUnique({ where: { id } });
+  // สมาชิกฝ่ายเปิดได้เฉพาะของฝ่ายตัวเอง (ของฝ่ายอื่น → 404)
+  const system = await prisma.onlineSystem.findFirst({ where: { id, ...deptWhere(scope) } });
   if (!system) notFound();
 
   return (

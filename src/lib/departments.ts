@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import type { DeptScope } from "@/lib/authz";
 
 /**
  * "ฝ่าย" ในเว็บนี้ = หัวหน้าฝ่ายในทำเนียบบุคลากร (Personnel ที่ isLead = false)
@@ -30,4 +31,19 @@ export async function readDepartmentId(formData: FormData): Promise<string | nul
   const ok = await prisma.personnel.findFirst({ where: { id, isLead: false }, select: { id: true } });
   if (!ok) throw new Error("ฝ่ายที่เลือกไม่ถูกต้อง กรุณาเลือกใหม่");
   return id;
+}
+
+/**
+ * ฝ่ายที่จะบันทึก — สมาชิกฝ่าย (MEMBER) ถูกบังคับเป็นฝ่ายของตัวเองเสมอ
+ * (ไม่สนค่าที่ส่งมาจากฟอร์ม กันการแก้ HTML เพื่อเขียนลงฝ่ายอื่น)
+ */
+export async function resolveDepartmentId(scope: DeptScope, formData: FormData): Promise<string | null> {
+  return scope.deptId ?? (await readDepartmentId(formData));
+}
+
+/** สมาชิกฝ่ายแก้/ลบได้เฉพาะรายการของฝ่ายตัวเอง — ไม่ใช่ของฝ่ายตัวเอง (หรือไม่มีอยู่) → error */
+export function assertOwned(scope: DeptScope, row: { departmentId: string | null } | null): void {
+  if (!row) throw new Error("ไม่พบรายการนี้ หรือคุณไม่มีสิทธิ์จัดการ");
+  if (scope.deptId && row.departmentId !== scope.deptId)
+    throw new Error("ไม่พบรายการนี้ หรือคุณไม่มีสิทธิ์จัดการ");
 }

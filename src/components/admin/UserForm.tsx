@@ -9,15 +9,23 @@ type UserRow = {
   name: string | null;
   role: string;
   isActive: boolean;
+  departmentId?: string | null;
 };
 
 const input =
   "w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand";
 
-export default function UserForm({ user }: { user?: UserRow }) {
+export default function UserForm({
+  user,
+  departments,
+}: {
+  user?: UserRow;
+  departments: { id: string; name: string }[];
+}) {
   const editing = !!user;
   return (
-    <ActionForm action={saveUser} className="bg-white rounded-xl border border-line shadow-sm p-6 max-w-2xl space-y-4">
+    // group + has-[...] : แสดงช่อง "ฝ่าย" เฉพาะเมื่อเลือกบทบาทสมาชิกฝ่าย (CSS ล้วน ไม่ต้องใช้ JS)
+    <ActionForm action={saveUser} className="group bg-white rounded-xl border border-line shadow-sm p-6 max-w-2xl space-y-4">
       {user && <input type="hidden" name="id" value={user.id} />}
 
       <div className="grid grid-cols-2 gap-4">
@@ -50,9 +58,10 @@ export default function UserForm({ user }: { user?: UserRow }) {
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm text-slate-600 mb-1">บทบาท (สิทธิ์) *</label>
-          <select name="role" defaultValue={user?.role ?? "EDITOR"} className={input}>
-            <option value="EDITOR">สมาชิก (เจ้าหน้าที่ — จัดการเนื้อหาได้)</option>
+          <label htmlFor="u-role" className="block text-sm text-slate-600 mb-1">บทบาท (สิทธิ์) *</label>
+          <select id="u-role" name="role" defaultValue={user?.role ?? "MEMBER"} className={input}>
+            <option value="MEMBER">สมาชิกฝ่าย (เฉพาะฝ่ายของตัวเอง)</option>
+            <option value="EDITOR">เจ้าหน้าที่ (จัดการเนื้อหาได้ทุกฝ่าย)</option>
             <option value="ADMIN">ผู้ดูแลระบบ (จัดการสมาชิก + ทุกอย่าง)</option>
           </select>
         </div>
@@ -70,6 +79,20 @@ export default function UserForm({ user }: { user?: UserRow }) {
             className={input}
           />
         </div>
+      </div>
+
+      <div className="hidden group-has-[#u-role_option[value=MEMBER]:checked]:block rounded-lg border border-sky-200 bg-sky-50 p-4">
+        <label htmlFor="u-dept" className="block text-sm font-medium text-slate-700 mb-1">ฝ่ายที่ดูแล *</label>
+        <select id="u-dept" name="departmentId" defaultValue={user?.departmentId ?? ""} className={input + " bg-white"}>
+          <option value="">— เลือกฝ่าย —</option>
+          {departments.map((d) => (
+            <option key={d.id} value={d.id}>{d.name}</option>
+          ))}
+        </select>
+        <p className="text-xs text-slate-500 mt-2">
+          สมาชิกฝ่ายเพิ่ม แก้ไข และลบ <strong>กิจกรรม เอกสาร และระบบที่ให้บริการ</strong> ได้เฉพาะของฝ่ายนี้
+          · มองไม่เห็นและแก้ไขของฝ่ายอื่นไม่ได้ · เข้าเมนูอื่นในหลังบ้านไม่ได้
+        </p>
       </div>
 
       <label className="flex items-center gap-2 text-sm text-slate-700">

@@ -1,20 +1,23 @@
 import Link from "next/link";
 import DeleteButton from "@/components/admin/DeleteButton";
+import DeptScopeNote from "@/components/admin/DeptScopeNote";
 import { prisma } from "@/lib/prisma";
+import { deptWhere, requireDeptScopePage } from "@/lib/authz";
+import { deptName } from "@/lib/departments";
 import { deleteSystem } from "./actions";
 
 export const dynamic = "force-dynamic";
 
-async function getSystems() {
-  try {
-    return await prisma.onlineSystem.findMany({ orderBy: { sortOrder: "asc" } });
-  } catch {
-    return [];
-  }
-}
-
 export default async function SystemListPage() {
-  const systems = await getSystems();
+  const scope = await requireDeptScopePage("systems");
+  const systems = await prisma.onlineSystem
+    .findMany({
+      where: deptWhere(scope),
+      orderBy: { sortOrder: "asc" },
+      include: { department: { select: { position: true } } },
+    })
+    .catch(() => []);
+  const showDept = !scope.deptId;
 
   return (
     <div>
@@ -24,6 +27,7 @@ export default async function SystemListPage() {
           + เพิ่มระบบ
         </Link>
       </div>
+      <DeptScopeNote scope={scope} />
 
       <div className="bg-white rounded-xl border border-line shadow-sm overflow-x-auto">
         <table className="w-full min-w-[640px] text-sm">
@@ -31,6 +35,7 @@ export default async function SystemListPage() {
             <tr>
               <th className="px-4 py-3 font-medium w-16">ลำดับ</th>
               <th className="px-4 py-3 font-medium">ชื่อระบบ</th>
+              {showDept && <th className="px-4 py-3 font-medium w-44">ฝ่าย</th>}
               <th className="px-4 py-3 font-medium">URL</th>
               <th className="px-4 py-3 font-medium w-24">สถานะ</th>
               <th className="px-4 py-3 font-medium w-32 text-right">จัดการ</th>
@@ -39,13 +44,16 @@ export default async function SystemListPage() {
           <tbody className="divide-y divide-cream-deep">
             {systems.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-slate-400">ยังไม่มีระบบ</td>
+                <td colSpan={showDept ? 6 : 5} className="px-4 py-8 text-center text-slate-400">ยังไม่มีระบบ</td>
               </tr>
             )}
             {systems.map((s) => (
               <tr key={s.id} className="hover:bg-cream-light">
                 <td className="px-4 py-3 text-slate-500">{s.sortOrder}</td>
                 <td className="px-4 py-3 text-slate-800">{s.name}</td>
+                {showDept && (
+                  <td className="px-4 py-3 text-slate-500 text-xs">{s.department ? deptName(s.department.position) : "—"}</td>
+                )}
                 <td className="px-4 py-3 text-brand-deep truncate max-w-xs">{s.systemUrl}</td>
                 <td className="px-4 py-3">
                   <span

@@ -3,11 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { assertAuth } from "@/lib/authz";
+import { assertDeptScope } from "@/lib/authz";
 import { isSafeUrl } from "@/lib/url";
 import { parseDateInput } from "@/lib/date";
 import { runAction, type ActionResult } from "@/lib/action";
-import { readDepartmentId } from "@/lib/departments";
+import { assertOwned, resolveDepartmentId } from "@/lib/departments";
 
 function parseGallery(raw: string): string[] {
   try {
@@ -26,9 +26,10 @@ function parseGallery(raw: string): string[] {
 
 export async function saveActivity(formData: FormData): Promise<ActionResult> {
   return runAction(async () => {
-    await assertAuth();
+    const scope = await assertDeptScope("activities");
 
     const id = String(formData.get("id") || "");
+    if (id) assertOwned(scope, await prisma.activity.findUnique({ where: { id }, select: { departmentId: true } }));
     const dateRaw = String(formData.get("eventDate") || "").trim();
     const gallery = parseGallery(String(formData.get("gallery") || "[]"));
 
@@ -46,7 +47,7 @@ export async function saveActivity(formData: FormData): Promise<ActionResult> {
       imageUrl: gallery[0] ?? null, // รูปแรก = รูปปก
       eventDate,
       isActive: formData.get("isActive") === "on",
-      departmentId: await readDepartmentId(formData),
+      departmentId: await resolveDepartmentId(scope, formData),
     };
 
     if (!data.title || !data.description) throw new Error("กรุณากรอกหัวข้อและเนื้อหา");
@@ -73,13 +74,15 @@ export async function saveActivity(formData: FormData): Promise<ActionResult> {
 
 export async function deleteActivity(formData: FormData): Promise<ActionResult> {
   return runAction(async () => {
-    await assertAuth();
+    const scope = await assertDeptScope("activities");
     const id = String(formData.get("id") || "");
     if (id) {
+      assertOwned(scope, await prisma.activity.findUnique({ where: { id }, select: { departmentId: true } }));
       await prisma.activity.delete({ where: { id } });
       revalidatePath("/admin/activities");
-      revalidatePath("/activities");
+      revalidatePath("/activities", "layout");
       revalidatePath("/");
+      revalidatePath("/departments", "layout");
     }
   });
 }

@@ -7,8 +7,9 @@ import { Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { assertAdmin } from "@/lib/authz";
 import { runAction, type ActionResult } from "@/lib/action";
+import { readDepartmentId } from "@/lib/departments";
 
-const ROLES = ["ADMIN", "EDITOR"] as const;
+const ROLES = ["ADMIN", "EDITOR", "MEMBER"] as const;
 
 export async function saveUser(formData: FormData): Promise<ActionResult> {
   return runAction(() => saveUserImpl(formData));
@@ -28,6 +29,13 @@ async function saveUserImpl(formData: FormData) {
   const role = (ROLES as readonly string[]).includes(roleRaw) ? roleRaw : "EDITOR";
   const password = String(formData.get("password") || "");
   const isActive = formData.get("isActive") === "on";
+
+  // สมาชิกฝ่ายต้องมีฝ่าย · บทบาทอื่นไม่ผูกฝ่าย (ล้างค่าทิ้ง)
+  let departmentId: string | null = null;
+  if (role === "MEMBER") {
+    departmentId = await readDepartmentId(formData);
+    if (!departmentId) throw new Error("กรุณาเลือกฝ่ายที่สมาชิกคนนี้ดูแล");
+  }
 
   const username = String(formData.get("username") || "").trim().toLowerCase();
 
@@ -62,8 +70,9 @@ async function saveUserImpl(formData: FormData) {
       name: string | null;
       role: Role;
       isActive: boolean;
+      departmentId: string | null;
       passwordHash?: string;
-    } = { username, email, name, role: role as Role, isActive };
+    } = { username, email, name, role: role as Role, isActive, departmentId };
     if (password) {
       if (password.length < 6) throw new Error("รหัสผ่านต้องยาวอย่างน้อย 6 ตัวอักษร");
       data.passwordHash = await bcrypt.hash(password, 10);
@@ -74,7 +83,9 @@ async function saveUserImpl(formData: FormData) {
     if (!password || password.length < 6)
       throw new Error("กรุณากำหนดรหัสผ่าน (อย่างน้อย 6 ตัวอักษร)");
     const passwordHash = await bcrypt.hash(password, 10);
-    await prisma.user.create({ data: { username, email, name, role: role as Role, isActive, passwordHash } });
+    await prisma.user.create({
+      data: { username, email, name, role: role as Role, isActive, passwordHash, departmentId },
+    });
   }
 
   revalidatePath("/admin/users");

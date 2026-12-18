@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { signOut } from "@/auth";
-import { requireUserPage } from "@/lib/authz";
+import { requireUserPage, roleLabel } from "@/lib/authz";
 import AdminNav from "@/components/admin/AdminNav";
 import { getLayoutData } from "@/lib/site";
 
@@ -13,7 +13,6 @@ export const metadata: Metadata = {
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   // อ่านผู้ใช้จาก DB — ถูกปิด/ลบ → เด้งไป /login, สิทธิ์ใช้ค่าล่าสุดเสมอ
   const user = await requireUserPage();
-  const isAdmin = user.role === "ADMIN";
   const { logo } = await getLayoutData();
 
   const signOutForm = (
@@ -32,7 +31,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <div className="min-h-screen flex bg-page">
       <AdminNav
-        isAdmin={isAdmin}
+        role={user.role}
+        roleText={roleLabel(user.role, user.departmentName)}
         userName={user.name || user.email}
         userLine={user.email}
         signOutSlot={signOutForm}

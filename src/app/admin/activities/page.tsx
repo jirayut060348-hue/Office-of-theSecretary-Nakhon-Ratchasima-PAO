@@ -1,20 +1,23 @@
 import Link from "next/link";
 import DeleteButton from "@/components/admin/DeleteButton";
+import DeptScopeNote from "@/components/admin/DeptScopeNote";
 import { prisma } from "@/lib/prisma";
+import { deptWhere, requireDeptScopePage } from "@/lib/authz";
+import { deptName } from "@/lib/departments";
 import { deleteActivity } from "./actions";
 
 export const dynamic = "force-dynamic";
 
-async function getActivities() {
-  try {
-    return await prisma.activity.findMany({ orderBy: { eventDate: "desc" } });
-  } catch {
-    return [];
-  }
-}
-
 export default async function ActivityListPage() {
-  const activities = await getActivities();
+  const scope = await requireDeptScopePage("activities");
+  const activities = await prisma.activity
+    .findMany({
+      where: deptWhere(scope),
+      orderBy: { eventDate: "desc" },
+      include: { department: { select: { position: true } } },
+    })
+    .catch(() => []);
+  const showDept = !scope.deptId;
 
   return (
     <div>
@@ -24,12 +27,14 @@ export default async function ActivityListPage() {
           + เพิ่มกิจกรรม
         </Link>
       </div>
+      <DeptScopeNote scope={scope} />
 
       <div className="bg-white rounded-xl border border-line shadow-sm overflow-x-auto">
         <table className="w-full min-w-[640px] text-sm">
           <thead className="bg-cream text-slate-600 text-left">
             <tr>
               <th className="px-4 py-3 font-medium">หัวข้อ</th>
+              {showDept && <th className="px-4 py-3 font-medium w-48">ฝ่าย</th>}
               <th className="px-4 py-3 font-medium w-28">สถานะ</th>
               <th className="px-4 py-3 font-medium w-40">วันที่</th>
               <th className="px-4 py-3 font-medium w-32 text-right">จัดการ</th>
@@ -38,12 +43,15 @@ export default async function ActivityListPage() {
           <tbody className="divide-y divide-cream-deep">
             {activities.length === 0 && (
               <tr>
-                <td colSpan={4} className="px-4 py-8 text-center text-slate-400">ยังไม่มีกิจกรรม</td>
+                <td colSpan={showDept ? 5 : 4} className="px-4 py-8 text-center text-slate-400">ยังไม่มีกิจกรรม</td>
               </tr>
             )}
             {activities.map((a) => (
               <tr key={a.id} className="hover:bg-cream-light">
                 <td className="px-4 py-3 text-slate-800">{a.title}</td>
+                {showDept && (
+                  <td className="px-4 py-3 text-slate-500 text-xs">{a.department ? deptName(a.department.position) : "—"}</td>
+                )}
                 <td className="px-4 py-3">
                   <span
                     className={
