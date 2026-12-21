@@ -41,7 +41,15 @@ export default function SystemForm({ system }: { system?: System }) {
         <input name="sortOrder" type="number" defaultValue={system?.sortOrder ?? 0} className={input} />
       </div>
 
-      <ImageUpload folder="systems" name="iconUrl" label="ไอคอน/โลโก้" defaultUrl={system?.iconUrl} />
+      <ImageUpload
+        folder="systems"
+        name="iconUrl"
+        label="รูปภาพของระบบ (แสดงบนการ์ดแทนไอคอน)"
+        defaultUrl={system?.iconUrl}
+        allowUrl
+        previewClass="w-48 aspect-video"
+        hint="แนะนำรูปแนวนอนสัดส่วน 16:9 เช่น 1280×720px · ไม่ใส่รูป = แสดงไอคอน ⚙ แทน"
+      />
 
       <label className="flex items-center gap-2 text-sm text-slate-700">
         <input type="checkbox" name="isActive" defaultChecked={system ? system.isActive : true} />

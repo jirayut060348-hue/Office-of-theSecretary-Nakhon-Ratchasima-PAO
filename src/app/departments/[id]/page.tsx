@@ -8,6 +8,7 @@ import { safeHref } from "@/lib/url";
 import { deptName, deptNameEn } from "@/lib/departments";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import SystemCard from "@/components/SystemCard";
 import DocumentsList from "@/components/DocumentsList";
 
 export const dynamic = "force-dynamic";
@@ -378,27 +379,9 @@ export default async function DepartmentPage({ params }: Props) {
             empty("💻", t.deptSystemsNone)
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-              {d.deptSystems.map((sys) => {
-                const icon = safeHref(sys.iconUrl);
-                return (
-                  <a
-                    key={sys.id}
-                    href={safeHref(sys.systemUrl)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="sp-card p-5 flex flex-col items-center text-center gap-3 group hover:-translate-y-1 transition-transform"
-                  >
-                    {icon ? (
-                      <img src={icon} alt="" className="w-14 h-14 object-contain" />
-                    ) : (
-                      <span aria-hidden className="w-14 h-14 rounded-2xl sp-gradient text-white grid place-items-center text-2xl">⚙</span>
-                    )}
-                    <span className="text-sm font-medium text-slate-700 group-hover:text-brand-deep transition-colors">
-                      {pick(lang, sys.name, sys.nameEn)} <span aria-hidden className="text-slate-400">↗</span>
-                    </span>
-                  </a>
-                );
-              })}
+              {d.deptSystems.map((sys) => (
+                <SystemCard key={sys.id} name={pick(lang, sys.name, sys.nameEn)} imageUrl={sys.iconUrl} systemUrl={sys.systemUrl} />
+              ))}
             </div>
           )}
         </section>

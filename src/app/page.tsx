@@ -5,6 +5,7 @@ import Hero from "@/components/Hero";
 import Section from "@/components/Section";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
+import SystemCard from "@/components/SystemCard";
 import StatsBar from "@/components/StatsBar";
 import { parseStats } from "@/lib/siteSettings";
 import { getLayoutData } from "@/lib/site";
@@ -115,27 +116,9 @@ export default async function Home() {
       <Section id="systems" title={t.systems}>
         {d.systems.length ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-            {d.systems.map((sys) => {
-              const icon = safeHref(sys.iconUrl);
-              return (
-                <a
-                  key={sys.id}
-                  href={safeHref(sys.systemUrl)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="sp-card p-5 flex flex-col items-center text-center gap-3 group"
-                >
-                  {icon ? (
-                    <img src={icon} alt="" className="w-14 h-14 object-contain" />
-                  ) : (
-                    <span aria-hidden className="w-14 h-14 rounded-full sp-gradient text-white grid place-items-center text-2xl">⚙</span>
-                  )}
-                  <span className="text-sm font-medium text-slate-700 group-hover:text-brand-deep transition-colors">
-                    {pick(lang, sys.name, sys.nameEn)} <span aria-hidden className="text-slate-400">↗</span>
-                  </span>
-                </a>
-              );
-            })}
+            {d.systems.map((sys) => (
+              <SystemCard key={sys.id} name={pick(lang, sys.name, sys.nameEn)} imageUrl={sys.iconUrl} systemUrl={sys.systemUrl} />
+            ))}
           </div>
         ) : (
           <EmptyState text={t.systemsNone} />
