@@ -31,13 +31,22 @@ export const CARD_SIZES = [
   { value: "lg", label: "ใหญ่", desc: "เต็มแถว" },
 ] as const;
 
-const SPAN: Record<string, string> = {
-  sm: "",
-  md: "col-span-2",
-  lg: "col-span-full",
+const LAYOUT: Record<string, { width: string; ratio: string }> = {
+  sm: {
+    width: "w-[calc(50%-0.5rem)] sm:w-[calc(33.333%-0.834rem)] lg:w-[calc(25%-0.9375rem)]",
+    ratio: "aspect-[4/3]",
+  },
+  md: {
+    width: "w-full sm:w-[calc(66.667%-0.417rem)] lg:w-[calc(50%-0.625rem)]",
+    ratio: "aspect-[8/3]",
+  },
+  lg: {
+    width: "w-full",
+    ratio: "aspect-[8/3] lg:aspect-[16/3]",
+  },
 };
 
-export const SYSTEM_GRID = "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5 grid-flow-row-dense items-start";
+export const SYSTEM_GRID = "flex flex-wrap justify-center gap-4 sm:gap-5";
 
 export default function SystemCard({
   name,
@@ -51,8 +60,7 @@ export default function SystemCard({
   size?: string | null;
 }) {
   const img = safeHref(imageUrl);
-  const span = SPAN[size ?? "sm"] ?? "";
-  const emptyRatio = size === "lg" ? "aspect-[5/1]" : size === "md" ? "aspect-[3/1]" : "aspect-video";
+  const layout = LAYOUT[size ?? "sm"] ?? LAYOUT.sm;
   const href = safeHref(systemUrl);
   const host = href ? hostOf(href) : "";
   const [c1, c2] = paletteFor(name);
@@ -64,15 +72,15 @@ export default function SystemCard({
       target="_blank"
       rel="noopener noreferrer"
       title={name}
-      className={`sp-card flex flex-col group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 ${span}`}
+      className={`sp-card flex flex-col group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 ${layout.width}`}
     >
-      <div className={`relative overflow-hidden bg-slate-100 ${img ? "" : emptyRatio}`}>
+      <div className={`relative overflow-hidden bg-slate-100 ${layout.ratio}`}>
         {img ? (
           <img
             src={img}
             alt={name}
             loading="lazy"
-            className="block w-full h-auto transition-transform duration-500 group-hover:scale-105"
+            className="absolute inset-0 w-full h-full object-cover object-top transition-[object-position] duration-[4000ms] ease-in-out group-hover:object-bottom motion-reduce:transition-none"
           />
         ) : (
           <div className="absolute inset-0 grid place-items-center" style={{ background: `linear-gradient(135deg, ${c1} 0%, ${c2} 100%)` }}>
@@ -88,11 +96,11 @@ export default function SystemCard({
             </span>
           </div>
         )}
-        <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/25 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+        <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/10 to-transparent pointer-events-none" />
       </div>
-      <div className="flex-1 flex items-center gap-3 px-4 py-3">
+      <div className="flex-1 flex items-center gap-3 px-4 py-3 border-t border-slate-100">
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-slate-800 group-hover:text-brand-deep transition-colors line-clamp-2 leading-snug">{name}</p>
+          <p className="text-sm font-semibold text-slate-800 group-hover:text-brand-deep transition-colors line-clamp-2 leading-snug min-h-[2.75em]">{name}</p>
           {host && <p className="mt-0.5 text-xs text-slate-400 truncate">{host}</p>}
         </div>
         <span
@@ -105,3 +113,4 @@ export default function SystemCard({
     </a>
   );
 }
+

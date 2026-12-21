@@ -50,7 +50,7 @@ export default function SystemForm({ system }: { system?: System }) {
         defaultUrl={system?.iconUrl}
         allowUrl
         previewClass="w-48 h-32"
-        hint="ใช้รูปขนาดใดก็ได้ การ์ดจะสูงตามสัดส่วนของรูปโดยไม่ตัดขอบ · ไม่ใส่รูป = แสดงไอคอนแทน"
+        hint="ทุกการ์ดในแถวสูงเท่ากัน รูปจะแสดงจากด้านบน และเลื่อนให้เห็นทั้งรูปเมื่อชี้เมาส์ · แนะนำรูปแนวนอน 4:3 เช่น 1200×900px · ไม่ใส่รูป = แสดงไอคอนแทน"
       />
 
       <fieldset>
