@@ -53,11 +53,13 @@ export default function SystemCard({
   imageUrl,
   systemUrl,
   size = "sm",
+  fit = "cover",
 }: {
   name: string;
   imageUrl: string | null;
   systemUrl: string;
   size?: string | null;
+  fit?: string | null;
 }) {
   const img = safeHref(imageUrl);
   const layout = LAYOUT[size ?? "sm"] ?? LAYOUT.sm;
@@ -80,7 +82,11 @@ export default function SystemCard({
             src={img}
             alt={name}
             loading="lazy"
-            className="absolute inset-0 w-full h-full object-cover object-top transition-[object-position] duration-[4000ms] ease-in-out group-hover:object-bottom motion-reduce:transition-none"
+            className={
+              fit === "contain"
+                ? "absolute inset-0 w-full h-full object-contain p-5 sm:p-6 bg-white transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
+                : "absolute inset-0 w-full h-full object-cover object-top transition-[object-position] duration-[4000ms] ease-in-out group-hover:object-bottom motion-reduce:transition-none"
+            }
           />
         ) : (
           <div className="absolute inset-0 grid place-items-center" style={{ background: `linear-gradient(135deg, ${c1} 0%, ${c2} 100%)` }}>

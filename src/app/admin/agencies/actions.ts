@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { assertAuth } from "@/lib/authz";
 import { readUrl } from "@/lib/url";
+import { readCardSize, readImageFit } from "@/lib/cardLayout";
 import { runAction, type ActionResult } from "@/lib/action";
 
 export async function saveAgency(formData: FormData): Promise<ActionResult> {
@@ -15,6 +16,8 @@ export async function saveAgency(formData: FormData): Promise<ActionResult> {
       name: String(formData.get("name") || "").trim(),
       nameEn: String(formData.get("nameEn") || "").trim() || null,
       imageUrl: readUrl(formData, "imageUrl", "โลโก้หน่วยงาน"),
+      cardSize: readCardSize(formData),
+      imageFit: readImageFit(formData),
       websiteUrl: readUrl(formData, "websiteUrl", "เว็บไซต์", { required: true })!,
       sortOrder: Number(formData.get("sortOrder") || 0),
       isActive: formData.get("isActive") === "on",

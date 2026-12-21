@@ -1,5 +1,4 @@
 import { prisma } from "@/lib/prisma";
-import { safeHref } from "@/lib/url";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import Section from "@/components/Section";
@@ -127,27 +126,17 @@ export default async function Home() {
 
       <Section id="agencies" title={t.agencies} alt>
         {d.agencies.length ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {d.agencies.map((ag) => {
-              const agLogo = safeHref(ag.imageUrl);
-              return (
-                <a
-                  key={ag.id}
-                  href={safeHref(ag.websiteUrl)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="sp-reveal flex items-center gap-3 rounded-xl border border-line bg-cream p-4 hover:border-brand hover:shadow-md hover:-translate-y-1 transition duration-300 group"
-                >
-                  {agLogo ? (
-                    <img src={agLogo} alt="" className="w-11 h-11 object-contain shrink-0 rounded bg-white" />
-                  ) : (
-                    <span aria-hidden className="w-11 h-11 shrink-0 rounded-lg bg-white border border-line grid place-items-center text-lg">🏛</span>
-                  )}
-                  <span className="text-sm font-medium text-slate-700 leading-snug flex-1 group-hover:text-brand-deep transition-colors">{pick(lang, ag.name, ag.nameEn)}</span>
-                  <span aria-hidden className="text-slate-400 group-hover:text-brand">↗</span>
-                </a>
-              );
-            })}
+          <div className={SYSTEM_GRID}>
+            {d.agencies.map((ag) => (
+              <SystemCard
+                key={ag.id}
+                name={pick(lang, ag.name, ag.nameEn)}
+                imageUrl={ag.imageUrl}
+                systemUrl={ag.websiteUrl}
+                size={ag.cardSize}
+                fit={ag.imageFit}
+              />
+            ))}
           </div>
         ) : (
           <EmptyState text={t.agenciesNone} />

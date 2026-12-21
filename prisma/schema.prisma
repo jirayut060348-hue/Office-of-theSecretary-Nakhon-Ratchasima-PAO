@@ -126,6 +126,8 @@ model Agency {
   name       String
   nameEn     String?
   imageUrl   String?
+  cardSize   String   @default("sm")
+  imageFit   String   @default("contain")
   websiteUrl String
   isActive   Boolean  @default(true)
   sortOrder  Int      @default(0)

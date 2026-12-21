@@ -3,7 +3,7 @@ import ActionForm from "./ActionForm";
 import { saveSystem } from "@/app/admin/systems/actions";
 import ImageUpload from "./ImageUpload";
 import DepartmentSelect from "./DepartmentSelect";
-import { CARD_SIZES } from "@/components/SystemCard";
+import CardLayoutFields from "./CardLayoutFields";
 
 type System = {
   id: string;
@@ -53,25 +53,7 @@ export default function SystemForm({ system }: { system?: System }) {
         hint="ทุกการ์ดในแถวสูงเท่ากัน รูปจะแสดงจากด้านบน และเลื่อนให้เห็นทั้งรูปเมื่อชี้เมาส์ · แนะนำรูปแนวนอน 4:3 เช่น 1200×900px · ไม่ใส่รูป = แสดงไอคอนแทน"
       />
 
-      <fieldset>
-        <legend className="block text-sm text-slate-600 mb-2">ขนาดการ์ดบนหน้าเว็บ</legend>
-        <div className="grid grid-cols-3 gap-3">
-          {CARD_SIZES.map((s) => (
-            <label key={s.value} className="cursor-pointer">
-              <input type="radio" name="cardSize" value={s.value} defaultChecked={(system?.cardSize ?? "sm") === s.value} className="peer sr-only" />
-              <span className="block rounded-lg border-2 border-slate-200 p-3 text-center transition-colors peer-checked:border-brand peer-checked:bg-brand-soft peer-focus-visible:ring-2 peer-focus-visible:ring-brand">
-                <span className="grid grid-cols-4 gap-1 mb-2" aria-hidden>
-                  <span className={`h-5 rounded bg-brand ${s.value === "md" ? "col-span-2" : s.value === "lg" ? "col-span-4" : ""}`} />
-                  {s.value !== "lg" &&
-                    Array.from({ length: s.value === "md" ? 2 : 3 }).map((_, i) => <span key={i} className="h-5 rounded bg-slate-200" />)}
-                </span>
-                <span className="block text-sm font-medium text-slate-700">{s.label}</span>
-                <span className="block text-xs text-slate-400">{s.desc}</span>
-              </span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <CardLayoutFields size={system?.cardSize} />
 
       <label className="flex items-center gap-2 text-sm text-slate-700">
         <input type="checkbox" name="isActive" defaultChecked={system ? system.isActive : true} />

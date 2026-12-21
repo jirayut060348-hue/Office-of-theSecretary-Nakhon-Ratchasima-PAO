@@ -1,0 +1,2 @@
+ALTER TABLE "Agency" ADD COLUMN "cardSize" TEXT NOT NULL DEFAULT 'sm',
+ADD COLUMN "imageFit" TEXT NOT NULL DEFAULT 'contain';

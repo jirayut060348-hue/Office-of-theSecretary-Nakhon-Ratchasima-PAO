@@ -2,12 +2,15 @@ import Link from "next/link";
 import ActionForm from "./ActionForm";
 import { saveAgency } from "@/app/admin/agencies/actions";
 import ImageUpload from "./ImageUpload";
+import CardLayoutFields from "./CardLayoutFields";
 
 type Agency = {
   id: string;
   name: string;
   nameEn: string | null;
   imageUrl: string | null;
+  cardSize?: string;
+  imageFit?: string;
   websiteUrl: string;
   sortOrder: number;
   isActive: boolean;
@@ -38,7 +41,16 @@ export default function AgencyForm({ agency }: { agency?: Agency }) {
         <input name="sortOrder" type="number" defaultValue={agency?.sortOrder ?? 0} className={input} />
       </div>
 
-      <ImageUpload folder="agencies" label="โลโก้หน่วยงาน" defaultUrl={agency?.imageUrl} />
+      <ImageUpload
+        folder="agencies"
+        label="รูปภาพ/โลโก้หน่วยงาน (แสดงบนการ์ด)"
+        defaultUrl={agency?.imageUrl}
+        allowUrl
+        previewClass="w-48 h-32"
+        hint="ใช้ได้ทั้งโลโก้และภาพถ่าย · เลือกวิธีแสดงรูปด้านล่าง · ไม่ใส่รูป = แสดงตัวอักษรย่อแทน"
+      />
+
+      <CardLayoutFields size={agency?.cardSize} fit={agency?.imageFit} showFit />
 
       <label className="flex items-center gap-2 text-sm text-slate-700">
         <input type="checkbox" name="isActive" defaultChecked={agency ? agency.isActive : true} />

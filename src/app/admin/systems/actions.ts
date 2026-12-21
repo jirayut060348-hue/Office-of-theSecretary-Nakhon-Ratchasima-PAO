@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { assertDeptScope } from "@/lib/authz";
 import { readUrl } from "@/lib/url";
+import { readCardSize } from "@/lib/cardLayout";
 import { runAction, type ActionResult } from "@/lib/action";
 import { assertOwned, resolveDepartmentId } from "@/lib/departments";
 
@@ -18,7 +19,7 @@ export async function saveSystem(formData: FormData): Promise<ActionResult> {
       name: String(formData.get("name") || "").trim(),
       nameEn: String(formData.get("nameEn") || "").trim() || null,
       iconUrl: readUrl(formData, "iconUrl", "ไอคอน/โลโก้"),
-      cardSize: ["sm", "md", "lg"].includes(String(formData.get("cardSize"))) ? String(formData.get("cardSize")) : "sm",
+      cardSize: readCardSize(formData),
       systemUrl: readUrl(formData, "systemUrl", "URL ระบบ", { required: true })!,
       sortOrder: Number(formData.get("sortOrder") || 0),
       isActive: formData.get("isActive") === "on",
