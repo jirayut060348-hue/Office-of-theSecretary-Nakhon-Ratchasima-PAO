@@ -7,6 +7,7 @@ import { formatDate, pick } from "@/lib/i18n";
 import { safeHref } from "@/lib/url";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import DeptBadge, { deptBadgeSelect } from "@/components/DeptBadge";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,7 @@ async function getNews(id: string) {
     // แสดงเฉพาะข่าวที่เผยแพร่ (ข่าวที่ซ่อนอยู่ → 404)
     return await prisma.news.findFirst({
       where: { id, isActive: true },
-      include: { images: { orderBy: { sortOrder: "asc" } } },
+      include: { images: { orderBy: { sortOrder: "asc" } }, department: deptBadgeSelect },
     });
   } catch {
     return null;
@@ -76,6 +77,11 @@ export default async function NewsDetailPage({ params }: { params: Params }) {
         <time dateTime={news.publishedAt.toISOString()} className="block mt-3 text-sm font-medium text-brand-deep">
           📅 {formatDate(news.publishedAt, lang)}
         </time>
+        {news.department && (
+          <div className="mt-4">
+            <DeptBadge dept={news.department} lang={lang} label={t.deptPostedBy} />
+          </div>
+        )}
 
         {img && (
           // eslint-disable-next-line @next/next/no-img-element

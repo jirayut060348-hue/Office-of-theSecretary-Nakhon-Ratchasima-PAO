@@ -2,12 +2,13 @@ import Link from "next/link";
 import DeleteButton from "@/components/admin/DeleteButton";
 import { prisma } from "@/lib/prisma";
 import { deleteNews } from "./actions";
+import { deptName } from "@/lib/departments";
 
 export const dynamic = "force-dynamic";
 
 async function getNews() {
   try {
-    return await prisma.news.findMany({ orderBy: { publishedAt: "desc" } });
+    return await prisma.news.findMany({ orderBy: { publishedAt: "desc" }, include: { department: { select: { position: true } } } });
   } catch {
     return [];
   }
@@ -29,10 +30,11 @@ export default async function NewsListPage() {
       </div>
 
       <div className="bg-white rounded-xl border border-line shadow-sm overflow-x-auto">
-        <table className="w-full min-w-[640px] text-sm">
+        <table className="w-full min-w-[760px] text-sm">
           <thead className="bg-cream text-slate-600 text-left">
             <tr>
               <th className="px-4 py-3 font-medium">หัวข้อ</th>
+              <th className="px-4 py-3 font-medium w-44">ฝ่าย</th>
               <th className="px-4 py-3 font-medium w-28">สถานะ</th>
               <th className="px-4 py-3 font-medium w-40">วันที่</th>
               <th className="px-4 py-3 font-medium w-32 text-right">จัดการ</th>
@@ -41,7 +43,7 @@ export default async function NewsListPage() {
           <tbody className="divide-y divide-cream-deep">
             {news.length === 0 && (
               <tr>
-                <td colSpan={4} className="px-4 py-8 text-center text-slate-400">
+                <td colSpan={5} className="px-4 py-8 text-center text-slate-400">
                   ยังไม่มีข่าว
                 </td>
               </tr>
@@ -49,6 +51,7 @@ export default async function NewsListPage() {
             {news.map((n) => (
               <tr key={n.id} className="hover:bg-cream-light">
                 <td className="px-4 py-3 text-slate-800">{n.title}</td>
+                <td className="px-4 py-3 text-slate-600">{n.department ? deptName(n.department.position) : <span className="text-slate-400">—</span>}</td>
                 <td className="px-4 py-3">
                   <span
                     className={

@@ -3,6 +3,7 @@ import ActionForm from "./ActionForm";
 import { saveNews } from "@/app/admin/news/actions";
 import MultiImageUpload from "./MultiImageUpload";
 import { toDateInput } from "@/lib/date";
+import DepartmentSelect from "./DepartmentSelect";
 
 type News = {
   id: string;
@@ -14,6 +15,7 @@ type News = {
   publishedAt: Date;
   isActive: boolean;
   images?: { imageUrl: string }[];
+  departmentId?: string | null;
 };
 
 const input =
@@ -53,6 +55,7 @@ export default function NewsForm({ news }: { news?: News }) {
           วันที่ที่จะแสดงบนข่าว และใช้เรียงลำดับ/ค้นหาในหน้าข่าวประชาสัมพันธ์ (ค่าเริ่มต้นคือวันนี้)
         </p>
       </div>
+      <DepartmentSelect defaultValue={news?.departmentId} hint="ชื่อฝ่ายจะแสดงบนหน้าข่าว ว่าฝ่ายไหนเป็นผู้ลงข่าว" />
       <div>
         <label className="block text-sm text-slate-600 mb-1">เนื้อหา (ไทย) *</label>
         <textarea name="content" required rows={5} defaultValue={news?.content} className={input} />

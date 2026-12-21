@@ -7,6 +7,7 @@ import { assertAuth } from "@/lib/authz";
 import { isSafeUrl } from "@/lib/url";
 import { parseDateInput } from "@/lib/date";
 import { runAction, type ActionResult } from "@/lib/action";
+import { readDepartmentId } from "@/lib/departments";
 
 /** แกลเลอรีจากฟอร์ม (JSON array) — เก็บเฉพาะ URL ที่ปลอดภัย ไม่ซ้ำ สูงสุด 30 รูป */
 function parseGallery(raw: string): string[] {
@@ -43,6 +44,7 @@ export async function saveNews(formData: FormData): Promise<ActionResult> {
       contentEn: String(formData.get("contentEn") || "").trim() || null,
       imageUrl: gallery[0] ?? null, // รูปแรก = รูปปก
       isActive: formData.get("isActive") === "on",
+      departmentId: await readDepartmentId(formData),
     };
 
     if (!data.title || !data.content) {
@@ -64,6 +66,7 @@ export async function saveNews(formData: FormData): Promise<ActionResult> {
     revalidatePath("/admin/news");
     revalidatePath("/news", "layout");
     revalidatePath("/");
+    revalidatePath("/departments", "layout");
     redirect("/admin/news");
   });
 }

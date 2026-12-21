@@ -7,6 +7,7 @@ import { formatDate, pick } from "@/lib/i18n";
 import { safeHref } from "@/lib/url";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import DeptBadge, { deptBadgeSelect } from "@/components/DeptBadge";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,7 @@ async function getActivity(id: string) {
     // แสดงเฉพาะกิจกรรมที่เผยแพร่ (ที่ซ่อนอยู่ → 404)
     return await prisma.activity.findFirst({
       where: { id, isActive: true },
-      include: { images: { orderBy: { sortOrder: "asc" } } },
+      include: { images: { orderBy: { sortOrder: "asc" } }, department: deptBadgeSelect },
     });
   } catch {
     return null;
@@ -86,6 +87,11 @@ export default async function ActivityDetailPage({ params }: { params: Params })
           )}
           {activity.location && <span>📍 {activity.location}</span>}
         </div>
+        {activity.department && (
+          <div className="mt-4">
+            <DeptBadge dept={activity.department} lang={lang} label={t.deptPostedBy} />
+          </div>
+        )}
 
         {gallery[0] && (
           // eslint-disable-next-line @next/next/no-img-element

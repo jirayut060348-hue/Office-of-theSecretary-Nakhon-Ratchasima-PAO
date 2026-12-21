@@ -63,7 +63,11 @@ model News {
 
   images     NewsImage[]                  // แกลเลอรีรูปหลายรูป (รูปแรก = imageUrl/รูปปก)
 
+  departmentId String?                    // ฝ่ายที่ลงข่าว (หัวหน้าฝ่ายใน Personnel) — แสดงบนหน้าข่าว
+  department   Personnel? @relation("DeptNews", fields: [departmentId], references: [id], onDelete: SetNull)
+
   @@index([isActive, publishedAt])
+  @@index([departmentId])
 }
 
 model NewsImage {
@@ -204,6 +208,7 @@ model Personnel {
   structureImageUrl String?                 // (เดิม) รูปผังโครงสร้างฝ่าย — แสดงเมื่อยังไม่มีรายชื่อใน structureMembers
   structureMembers  StructureMember[]       // ผังโครงสร้างฝ่าย (รายชื่อ + รูป) — แก้ไขได้เฉพาะ ADMIN
   // หัวหน้าฝ่าย (isLead = false) ใช้เป็น "ฝ่าย" ด้วย — กิจกรรม/เอกสาร/ระบบ ผูกกับฝ่ายผ่าน departmentId
+  deptNews       News[]         @relation("DeptNews")
   deptActivities Activity[]     @relation("DeptActivities")
   deptDocuments  Document[]     @relation("DeptDocuments")
   deptSystems    OnlineSystem[] @relation("DeptSystems")

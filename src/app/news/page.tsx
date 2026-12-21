@@ -8,6 +8,7 @@ import { safeHref } from "@/lib/url";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import DateFilter from "@/components/DateFilter";
+import DeptBadge, { deptBadgeSelect } from "@/components/DeptBadge";
 
 export const dynamic = "force-dynamic";
 
@@ -55,6 +56,7 @@ export default async function NewsListPage({ searchParams }: { searchParams: Sea
             orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }],
             skip: (page - 1) * PAGE_SIZE,
             take: PAGE_SIZE,
+            include: { department: deptBadgeSelect },
           }),
         ]);
         return { total, items };
@@ -142,6 +144,7 @@ export default async function NewsListPage({ searchParams }: { searchParams: Sea
                     <time dateTime={n.publishedAt.toISOString()} className="text-xs font-medium text-brand-deep">
                       📅 {formatDate(n.publishedAt, lang)}
                     </time>
+                    <DeptBadge dept={n.department} lang={lang} label={t.deptPostedBy} size="sm" />
                     <h2 className="font-semibold text-slate-800 line-clamp-2 group-hover:text-brand-deep transition-colors">{title}</h2>
                     <p className="text-sm text-slate-500 line-clamp-3 flex-1">{pick(lang, n.content, n.contentEn)}</p>
                     <span className="text-sm font-medium text-brand-deep mt-1">{t.readMore} →</span>
