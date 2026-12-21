@@ -18,6 +18,7 @@ export async function saveSystem(formData: FormData): Promise<ActionResult> {
       name: String(formData.get("name") || "").trim(),
       nameEn: String(formData.get("nameEn") || "").trim() || null,
       iconUrl: readUrl(formData, "iconUrl", "ไอคอน/โลโก้"),
+      cardSize: ["sm", "md", "lg"].includes(String(formData.get("cardSize"))) ? String(formData.get("cardSize")) : "sm",
       systemUrl: readUrl(formData, "systemUrl", "URL ระบบ", { required: true })!,
       sortOrder: Number(formData.get("sortOrder") || 0),
       isActive: formData.get("isActive") === "on",

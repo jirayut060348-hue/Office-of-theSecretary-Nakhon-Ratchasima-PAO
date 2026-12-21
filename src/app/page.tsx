@@ -5,7 +5,7 @@ import Hero from "@/components/Hero";
 import Section from "@/components/Section";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
-import SystemCard from "@/components/SystemCard";
+import SystemCard, { SYSTEM_GRID } from "@/components/SystemCard";
 import StatsBar from "@/components/StatsBar";
 import { parseStats } from "@/lib/siteSettings";
 import { getLayoutData } from "@/lib/site";
@@ -115,9 +115,9 @@ export default async function Home() {
 
       <Section id="systems" title={t.systems}>
         {d.systems.length ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+          <div className={SYSTEM_GRID}>
             {d.systems.map((sys) => (
-              <SystemCard key={sys.id} name={pick(lang, sys.name, sys.nameEn)} imageUrl={sys.iconUrl} systemUrl={sys.systemUrl} />
+              <SystemCard key={sys.id} name={pick(lang, sys.name, sys.nameEn)} imageUrl={sys.iconUrl} systemUrl={sys.systemUrl} size={sys.cardSize} />
             ))}
           </div>
         ) : (

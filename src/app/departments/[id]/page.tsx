@@ -8,7 +8,7 @@ import { safeHref } from "@/lib/url";
 import { deptName, deptNameEn } from "@/lib/departments";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import SystemCard from "@/components/SystemCard";
+import SystemCard, { SYSTEM_GRID } from "@/components/SystemCard";
 import DocumentsList from "@/components/DocumentsList";
 
 export const dynamic = "force-dynamic";
@@ -378,9 +378,9 @@ export default async function DepartmentPage({ params }: Props) {
           {d.deptSystems.length === 0 ? (
             empty("💻", t.deptSystemsNone)
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+            <div className={SYSTEM_GRID}>
               {d.deptSystems.map((sys) => (
-                <SystemCard key={sys.id} name={pick(lang, sys.name, sys.nameEn)} imageUrl={sys.iconUrl} systemUrl={sys.systemUrl} />
+                <SystemCard key={sys.id} name={pick(lang, sys.name, sys.nameEn)} imageUrl={sys.iconUrl} systemUrl={sys.systemUrl} size={sys.cardSize} />
               ))}
             </div>
           )}

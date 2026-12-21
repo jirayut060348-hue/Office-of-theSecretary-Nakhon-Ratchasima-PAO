@@ -1,0 +1,1 @@
+ALTER TABLE "OnlineSystem" ADD COLUMN "cardSize" TEXT NOT NULL DEFAULT 'sm';

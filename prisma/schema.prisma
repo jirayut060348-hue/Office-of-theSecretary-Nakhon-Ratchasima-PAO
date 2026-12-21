@@ -107,6 +107,7 @@ model OnlineSystem {
   name       String
   nameEn     String?
   iconUrl    String?
+  cardSize   String   @default("sm")
   systemUrl  String
   isActive   Boolean  @default(true)
   sortOrder  Int      @default(0)

@@ -25,8 +25,34 @@ function hostOf(url: string) {
   }
 }
 
-export default function SystemCard({ name, imageUrl, systemUrl }: { name: string; imageUrl: string | null; systemUrl: string }) {
+export const CARD_SIZES = [
+  { value: "sm", label: "เล็ก", desc: "1 ช่อง" },
+  { value: "md", label: "กลาง", desc: "2 ช่อง" },
+  { value: "lg", label: "ใหญ่", desc: "เต็มแถว" },
+] as const;
+
+const SPAN: Record<string, string> = {
+  sm: "",
+  md: "col-span-2",
+  lg: "col-span-full",
+};
+
+export const SYSTEM_GRID = "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5 grid-flow-row-dense items-start";
+
+export default function SystemCard({
+  name,
+  imageUrl,
+  systemUrl,
+  size = "sm",
+}: {
+  name: string;
+  imageUrl: string | null;
+  systemUrl: string;
+  size?: string | null;
+}) {
   const img = safeHref(imageUrl);
+  const span = SPAN[size ?? "sm"] ?? "";
+  const emptyRatio = size === "lg" ? "aspect-[5/1]" : size === "md" ? "aspect-[3/1]" : "aspect-video";
   const href = safeHref(systemUrl);
   const host = href ? hostOf(href) : "";
   const [c1, c2] = paletteFor(name);
@@ -38,19 +64,16 @@ export default function SystemCard({ name, imageUrl, systemUrl }: { name: string
       target="_blank"
       rel="noopener noreferrer"
       title={name}
-      className="sp-card flex flex-col group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+      className={`sp-card flex flex-col group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 ${span}`}
     >
-      <div className="relative aspect-video overflow-hidden bg-slate-100">
+      <div className={`relative overflow-hidden bg-slate-100 ${img ? "" : emptyRatio}`}>
         {img ? (
-          <>
-            <img src={img} alt="" aria-hidden loading="lazy" className="absolute inset-0 w-full h-full object-cover scale-125 blur-xl opacity-60" />
-            <img
-              src={img}
-              alt={name}
-              loading="lazy"
-              className="absolute inset-0 w-full h-full object-contain transition-transform duration-500 group-hover:scale-105"
-            />
-          </>
+          <img
+            src={img}
+            alt={name}
+            loading="lazy"
+            className="block w-full h-auto transition-transform duration-500 group-hover:scale-105"
+          />
         ) : (
           <div className="absolute inset-0 grid place-items-center" style={{ background: `linear-gradient(135deg, ${c1} 0%, ${c2} 100%)` }}>
             <span aria-hidden className="absolute -right-6 -bottom-8 text-[7rem] leading-none text-white/10 select-none transition-transform duration-700 group-hover:rotate-45">
