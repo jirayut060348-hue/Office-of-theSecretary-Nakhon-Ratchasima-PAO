@@ -115,7 +115,7 @@ export default async function Home() {
 
       <Section id="systems" title={t.systems}>
         {d.systems.length ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
             {d.systems.map((sys) => (
               <SystemCard key={sys.id} name={pick(lang, sys.name, sys.nameEn)} imageUrl={sys.iconUrl} systemUrl={sys.systemUrl} />
             ))}
