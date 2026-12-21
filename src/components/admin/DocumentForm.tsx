@@ -3,6 +3,8 @@ import ActionForm from "./ActionForm";
 import { saveDocument } from "@/app/admin/documents/actions";
 import DocumentFileFields from "./DocumentFileFields";
 import DepartmentSelect from "./DepartmentSelect";
+import ComboBox from "./ComboBox";
+import { prisma } from "@/lib/prisma";
 
 type Document = {
   id: string;
@@ -28,7 +30,19 @@ function toDateInput(d: Date | null) {
   return new Date(d).toISOString().slice(0, 10);
 }
 
-export default function DocumentForm({ document }: { document?: Document }) {
+/** หมวดตั้งต้น + หมวดที่เคยใช้แล้วในระบบ (หมวดที่พิมพ์เพิ่มเองจะโผล่ในรายการครั้งถัดไป) */
+async function getCategories(): Promise<string[]> {
+  try {
+    const rows = await prisma.document.findMany({ distinct: ["category"], select: { category: true }, orderBy: { category: "asc" } });
+    const used = rows.map((r) => r.category.trim()).filter((c) => c && !CATEGORIES.includes(c));
+    return [...CATEGORIES, ...used];
+  } catch {
+    return CATEGORIES;
+  }
+}
+
+export default async function DocumentForm({ document }: { document?: Document }) {
+  const categories = await getCategories();
   return (
     <ActionForm action={saveDocument} className="bg-white rounded-xl border border-line shadow-sm p-6 max-w-2xl space-y-4">
       {document && <input type="hidden" name="id" value={document.id} />}
@@ -44,10 +58,14 @@ export default function DocumentForm({ document }: { document?: Document }) {
       <div className="grid grid-cols-2 gap-4">
         <div>
           <label className="block text-sm text-slate-600 mb-1">หมวดหมู่ *</label>
-          <input name="category" required list="doc-categories" defaultValue={document?.category} placeholder="เลือกหรือพิมพ์หมวด" className={input} />
-          <datalist id="doc-categories">
-            {CATEGORIES.map((c) => <option key={c} value={c} />)}
-          </datalist>
+          <ComboBox
+            name="category"
+            required
+            options={categories}
+            defaultValue={document?.category ?? ""}
+            placeholder="เลือกจากรายการ หรือพิมพ์หมวดใหม่"
+            addLabel="เพิ่มหมวดใหม่"
+          />
         </div>
         <div>
           <label className="block text-sm text-slate-600 mb-1">วันที่เผยแพร่</label>
