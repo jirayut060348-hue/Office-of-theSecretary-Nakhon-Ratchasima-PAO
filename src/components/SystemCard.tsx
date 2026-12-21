@@ -46,8 +46,6 @@ const LAYOUT: Record<string, { width: string; ratio: string }> = {
   },
 };
 
-export const SYSTEM_GRID = "flex flex-wrap justify-center gap-4 sm:gap-5";
-
 export default function SystemCard({
   name,
   imageUrl,
@@ -74,7 +72,7 @@ export default function SystemCard({
       target="_blank"
       rel="noopener noreferrer"
       title={name}
-      className={`sp-card flex flex-col group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 ${layout.width}`}
+      className={`sp-card shrink-0 snap-start flex flex-col group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 ${layout.width}`}
     >
       <div className={`relative overflow-hidden bg-slate-100 ${layout.ratio}`}>
         {img ? (

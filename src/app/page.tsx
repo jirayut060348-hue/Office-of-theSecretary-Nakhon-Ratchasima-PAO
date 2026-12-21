@@ -4,7 +4,8 @@ import Hero from "@/components/Hero";
 import Section from "@/components/Section";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
-import SystemCard, { SYSTEM_GRID } from "@/components/SystemCard";
+import SystemCard from "@/components/SystemCard";
+import CardCarousel from "@/components/CardCarousel";
 import StatsBar from "@/components/StatsBar";
 import { parseStats } from "@/lib/siteSettings";
 import { getLayoutData } from "@/lib/site";
@@ -114,11 +115,11 @@ export default async function Home() {
 
       <Section id="systems" title={t.systems}>
         {d.systems.length ? (
-          <div className={SYSTEM_GRID}>
+          <CardCarousel label={t.systems} lang={lang}>
             {d.systems.map((sys) => (
               <SystemCard key={sys.id} name={pick(lang, sys.name, sys.nameEn)} imageUrl={sys.iconUrl} systemUrl={sys.systemUrl} size={sys.cardSize} />
             ))}
-          </div>
+          </CardCarousel>
         ) : (
           <EmptyState text={t.systemsNone} />
         )}
@@ -126,7 +127,7 @@ export default async function Home() {
 
       <Section id="agencies" title={t.agencies} alt>
         {d.agencies.length ? (
-          <div className={SYSTEM_GRID}>
+          <CardCarousel label={t.agencies} lang={lang}>
             {d.agencies.map((ag) => (
               <SystemCard
                 key={ag.id}
@@ -137,7 +138,7 @@ export default async function Home() {
                 fit={ag.imageFit}
               />
             ))}
-          </div>
+          </CardCarousel>
         ) : (
           <EmptyState text={t.agenciesNone} />
         )}
