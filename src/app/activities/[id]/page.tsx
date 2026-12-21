@@ -15,7 +15,6 @@ type Params = Promise<{ id: string }>;
 
 async function getActivity(id: string) {
   try {
-    // แสดงเฉพาะกิจกรรมที่เผยแพร่ (ที่ซ่อนอยู่ → 404)
     return await prisma.activity.findFirst({
       where: { id, isActive: true },
       include: { images: { orderBy: { sortOrder: "asc" } }, department: deptBadgeSelect },
@@ -58,7 +57,6 @@ export default async function ActivityDetailPage({ params }: { params: Params })
 
   const title = pick(lang, activity.title, activity.titleEn);
 
-  // รวมรูปปก + แกลเลอรี ไม่ให้ซ้ำ และเก็บเฉพาะ URL ที่ปลอดภัย
   const gallery = [
     ...(activity.imageUrl ? [activity.imageUrl] : []),
     ...activity.images.map((i) => i.imageUrl),
@@ -94,20 +92,17 @@ export default async function ActivityDetailPage({ params }: { params: Params })
         )}
 
         {gallery[0] && (
-          // eslint-disable-next-line @next/next/no-img-element
           <img src={gallery[0]} alt={title} className="w-full rounded-xl mt-6 border border-slate-100" />
         )}
 
         <div className="mt-6 text-slate-700 leading-relaxed whitespace-pre-line">{pick(lang, activity.description, activity.descriptionEn)}</div>
 
-        {/* แกลเลอรีรูปที่เหลือ — กดเพื่อเปิดรูปเต็มในแท็บใหม่ */}
         {gallery.length > 1 && (
           <>
             <h2 className="mt-10 mb-3 font-semibold text-slate-800">{t.activitiesGallery} ({gallery.length} {t.photos})</h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {gallery.slice(1).map((src, i) => (
                 <a key={src} href={src} target="_blank" rel="noopener noreferrer" className="block group overflow-hidden rounded-lg border border-slate-100">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={src} alt={`${title} ${t.imageNo} ${i + 2}`} loading="lazy" className="w-full aspect-square object-cover transition-transform duration-300 group-hover:scale-105" />
                 </a>
               ))}

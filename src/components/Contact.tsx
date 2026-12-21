@@ -11,18 +11,14 @@ type Setting = {
   officeHours?: string | null;
 };
 
-/** ลิงก์ที่ Google อนุญาตให้ฝังใน iframe ได้จริง (ลิงก์ /maps/dir, /maps/place ฯลฯ จะถูกปฏิเสธ → กล่องว่าง) */
 function isEmbeddableMap(url: string) {
   return /^https:\/\/(www\.)?google\.[a-z.]+\/maps\/embed/i.test(url) || /[?&]output=embed\b/.test(url);
 }
 
-/** ส่วน "ติดต่อเรา" — setting ส่งข้อความตามภาษาที่แสดงมาแล้ว, t = ข้อความหน้าเว็บ */
 export default function Contact({ setting, t }: { setting: Setting; t: Dict }) {
-  // กันข้อมูลเก่าใน DB ที่อาจเป็น javascript: ฯลฯ
   const facebookUrl = safeHref(setting.facebookUrl);
   const mapUrl = safeHref(setting.mapEmbedUrl, { httpsOnly: true });
   const embedUrl = mapUrl && isEmbeddableMap(mapUrl) ? mapUrl : undefined;
-  // ฝังไม่ได้ → ปุ่มเปิดแผนที่ (ใช้ลิงก์ที่ตั้งไว้ หรือค้นหาจากที่อยู่)
   const openMapUrl =
     mapUrl ??
     (setting.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(setting.address)}` : undefined);

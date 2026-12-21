@@ -7,8 +7,6 @@ import { assertAuth } from "@/lib/authz";
 import { readUrl } from "@/lib/url";
 import { runAction, type ActionResult } from "@/lib/action";
 
-// ผังโครงสร้างฝ่าย — ผู้ดูแลระบบและสมาชิกที่ล็อกอินแก้ไขได้เหมือนกัน
-
 const text = (fd: FormData, key: string) => String(fd.get(key) || "").trim();
 const textOrNull = (fd: FormData, key: string) => text(fd, key) || null;
 
@@ -18,7 +16,6 @@ function refresh(personnelId: string) {
   revalidatePath(`/personnel/${personnelId}`);
 }
 
-/** หัวข้อผัง + ลบรูปผังแบบเดิม (ถ้าติ๊ก) */
 export async function saveStructureInfo(formData: FormData): Promise<ActionResult> {
   return runAction(async () => {
     await assertAuth();
@@ -37,7 +34,6 @@ export async function saveStructureInfo(formData: FormData): Promise<ActionResul
   });
 }
 
-/** เพิ่ม/แก้ไขคนในผัง */
 export async function saveStructureMember(formData: FormData): Promise<ActionResult> {
   return runAction(async () => {
     await assertAuth();
@@ -60,7 +56,6 @@ export async function saveStructureMember(formData: FormData): Promise<ActionRes
     if (!Number.isInteger(data.sortOrder)) throw new Error("ลำดับต้องเป็นตัวเลขจำนวนเต็ม");
 
     if (id) {
-      // แก้ได้เฉพาะคนที่อยู่ในผังของบุคลากรคนนี้
       const { count } = await prisma.structureMember.updateMany({ where: { id, personnelId }, data });
       if (count === 0) throw new Error("ไม่พบรายชื่อนี้ในผัง");
     } else {

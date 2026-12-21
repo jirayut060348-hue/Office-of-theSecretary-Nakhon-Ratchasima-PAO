@@ -60,7 +60,6 @@ function greeting() {
   return hour < 12 ? "สวัสดีตอนเช้า" : hour < 17 ? "สวัสดีตอนบ่าย" : "สวัสดีตอนเย็น";
 }
 
-/** แดชบอร์ดของสมาชิกฝ่าย — เห็นเฉพาะตัวเลข/รายการของฝ่ายตัวเอง */
 async function MemberDashboard({ user }: { user: SessionUser }) {
   const deptId = user.departmentId;
   const where = { departmentId: deptId ?? "__none__" };
@@ -159,7 +158,6 @@ export default async function AdminDashboard() {
 
   return (
     <div className="space-y-8">
-      {/* ทักทาย */}
       <section className="sp-hero text-white rounded-2xl p-6 sm:p-8 shadow">
         <p className="text-white/80 text-sm">{greet} · {thaiDate(new Date())}</p>
         <h1 className="text-2xl font-bold mt-1">{user?.name || user?.email}</h1>
@@ -173,7 +171,6 @@ export default async function AdminDashboard() {
         </div>
       </section>
 
-      {/* จำนวนเนื้อหา */}
       <section aria-label="สรุปจำนวนเนื้อหา">
         <h2 className="font-semibold text-slate-800 mb-3">ภาพรวมเนื้อหา</h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -205,7 +202,6 @@ export default async function AdminDashboard() {
         </div>
       </section>
 
-      {/* แก้ไขล่าสุด */}
       <section className="grid lg:grid-cols-2 gap-6">
         {[
           { title: "ข่าวที่แก้ไขล่าสุด", all: "/admin/news", rows: latestNews.map((n) => ({ id: n.id, title: n.title, date: n.publishedAt, on: n.isActive, href: `/admin/news/${n.id}` })) },

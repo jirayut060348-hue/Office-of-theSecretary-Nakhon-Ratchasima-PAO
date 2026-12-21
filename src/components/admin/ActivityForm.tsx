@@ -22,9 +22,7 @@ type Activity = {
 const input =
   "w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand";
 
-
 export default function ActivityForm({ activity }: { activity?: Activity }) {
-  // รวมรูปปก + แกลเลอรี เป็นค่าเริ่มต้นของตัวอัปโหลด (ไม่ซ้ำ)
   const defaultUrls = activity
     ? [
         ...(activity.imageUrl ? [activity.imageUrl] : []),

@@ -1,6 +1,5 @@
 import { PrismaClient } from "@prisma/client";
 
-// ป้องกันการสร้าง PrismaClient ซ้ำตอน hot-reload ใน dev
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
 export const prisma =

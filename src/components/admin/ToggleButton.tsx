@@ -3,7 +3,6 @@
 import { useTransition } from "react";
 import type { ActionResult } from "@/lib/action";
 
-/** สวิตช์เปิด/ปิดในหน้ารายการ — เรียก Server Action แล้วหน้าจะรีเฟรชเอง */
 export default function ToggleButton({
   action,
   id,
@@ -13,7 +12,7 @@ export default function ToggleButton({
   action: (formData: FormData) => Promise<ActionResult>;
   id: string;
   enabled: boolean;
-  label: string; // ชื่อรายการ สำหรับโปรแกรมอ่านหน้าจอ
+  label: string;
 }) {
   const [pending, start] = useTransition();
 

@@ -5,22 +5,21 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 export type PopupItem = {
   id: string;
-  version: number; // updatedAt — แก้ป๊อปอัพแล้วผู้เข้าชมจะเห็นใหม่อีกครั้ง
-  title: string; // ว่างได้ — ใช้เป็นคำอธิบายรูป
+  version: number;
+  title: string;
   imageUrl: string;
   linkUrl?: string;
   linkNewTab: boolean;
-  showOn: string; // "home" | "all"
-  frequency: string; // "always" | "session" | "daily"
+  showOn: string;
+  frequency: string;
 };
 
 type Labels = { label: string; close: string };
 
-const HIDE_KEY = (p: PopupItem) => `sp-popup-hide:${p.id}:${p.version}`; // localStorage: วันที่ (เวลาไทย) ที่แสดงไปแล้ว
-const SEEN_KEY = (p: PopupItem) => `sp-popup-seen:${p.id}:${p.version}`; // sessionStorage: เห็นแล้วในรอบนี้
-const OPEN_DELAY = 400; // รอให้หน้าเว็บแสดงก่อนเล็กน้อย ไม่ให้ป๊อปอัพบังทันทีที่เปิด
+const HIDE_KEY = (p: PopupItem) => `sp-popup-hide:${p.id}:${p.version}`;
+const SEEN_KEY = (p: PopupItem) => `sp-popup-seen:${p.id}:${p.version}`;
+const OPEN_DELAY = 400;
 
-/** วันที่วันนี้ตามเวลาไทย "YYYY-MM-DD" */
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok" }).format(new Date());
 
 function store(kind: "local" | "session", key: string, value?: string): string | null {
@@ -29,12 +28,10 @@ function store(kind: "local" | "session", key: string, value?: string): string |
     if (value === undefined) return s.getItem(key);
     s.setItem(key, value);
   } catch {
-    // โหมดส่วนตัว/ปิด storage → แสดงทุกครั้งแทน
   }
   return null;
 }
 
-/** ควรแสดงป๊อปอัพนี้กับผู้เข้าชมคนนี้ไหม (ตามหน้า + ความถี่) */
 function shouldShow(p: PopupItem, pathname: string): boolean {
   if (p.showOn === "home" && pathname !== "/") return false;
   if (p.frequency === "daily" && store("local", HIDE_KEY(p)) === today()) return false;
@@ -42,12 +39,6 @@ function shouldShow(p: PopupItem, pathname: string): boolean {
   return true;
 }
 
-/**
- * ป๊อปอัพประกาศแบบรูปล้วน ไร้ขอบ
- * - คลิก/แตะตรงไหนก็ได้ → ปิด (มีหลายประกาศ → ไปรูปถัดไป, รูปสุดท้าย → ปิด)
- * - ประกาศมีลิงก์ → คลิกที่รูปจะเปิดลิงก์ไปด้วย
- * - Esc ปิดทั้งหมด · มีปุ่มปิดสำหรับโปรแกรมอ่านหน้าจอ/คีย์บอร์ด (มองไม่เห็นจนกว่าจะกด Tab)
- */
 export default function PopupModal({ popups, labels }: { popups: PopupItem[]; labels: Labels }) {
   const pathname = usePathname();
   const [items, setItems] = useState<PopupItem[]>([]);
@@ -57,7 +48,6 @@ export default function PopupModal({ popups, labels }: { popups: PopupItem[]; la
   const dialogRef = useRef<HTMLDivElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
 
-  // เลือกรายการที่ต้องแสดง (อ่าน storage ฝั่งเบราว์เซอร์) แล้วเปิดหลังหน่วงเล็กน้อย
   useEffect(() => {
     const list = popups.filter((p) => shouldShow(p, pathname));
     setItems(list);
@@ -66,7 +56,6 @@ export default function PopupModal({ popups, labels }: { popups: PopupItem[]; la
     const timer = window.setTimeout(() => {
       returnFocus.current = document.activeElement as HTMLElement | null;
       setOpen(true);
-      // นับว่า "เห็นแล้ว" ตามความถี่ที่ตั้งไว้
       for (const p of list) {
         if (p.frequency === "daily") store("local", HIDE_KEY(p), today());
         if (p.frequency === "session") store("session", SEEN_KEY(p), "1");
@@ -80,7 +69,6 @@ export default function PopupModal({ popups, labels }: { popups: PopupItem[]; la
     returnFocus.current?.focus?.();
   }, []);
 
-  /** คลิก 1 ครั้ง: ไปรูปถัดไป หรือปิดเมื่อเป็นรูปสุดท้าย */
   const advance = useCallback(() => {
     if (index < items.length - 1) {
       setLoaded(false);
@@ -88,10 +76,8 @@ export default function PopupModal({ popups, labels }: { popups: PopupItem[]; la
     } else closeAll();
   }, [index, items.length, closeAll]);
 
-  // Esc ปิด + ล็อกการเลื่อนหน้าระหว่างเปิด
   useEffect(() => {
     if (!open) return;
-    // โฟกัสที่ตัวกล่อง (ปุ่มปิดยังซ่อนอยู่) — กด Tab แล้วปุ่มปิดจะปรากฏ
     dialogRef.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeAll();
     const prevOverflow = document.body.style.overflow;
@@ -108,13 +94,11 @@ export default function PopupModal({ popups, labels }: { popups: PopupItem[]; la
   const next = items[index + 1];
 
   const img = (
-    // eslint-disable-next-line @next/next/no-img-element
     <img
       key={cur.id}
       src={cur.imageUrl}
       alt={cur.title || labels.label}
       onLoad={() => setLoaded(true)}
-      // รูปเสีย → ตัดรายการนี้ออก
       onError={() => setItems((list) => list.filter((p) => p.id !== cur.id))}
       className={`block max-w-[92vw] max-h-[88dvh] w-auto h-auto object-contain shadow-2xl transition-opacity duration-300 ${loaded ? "opacity-100" : "opacity-0"}`}
     />
@@ -130,7 +114,6 @@ export default function PopupModal({ popups, labels }: { popups: PopupItem[]; la
       onClick={advance}
       className="fixed inset-0 z-[60] flex items-center justify-center bg-black/75 cursor-pointer outline-none sp-popup-fade"
     >
-      {/* ปุ่มปิดสำหรับคีย์บอร์ด/โปรแกรมอ่านหน้าจอ — ซ่อนจนกว่าจะได้โฟกัสด้วย Tab */}
       <button
         type="button"
         onClick={(e) => { e.stopPropagation(); closeAll(); }}
@@ -141,7 +124,6 @@ export default function PopupModal({ popups, labels }: { popups: PopupItem[]; la
 
       <div className="sp-popup-in">
         {cur.linkUrl ? (
-          // ลิงก์: เปิดลิงก์ แล้วปล่อยให้ click ไปถึงพื้นหลังเพื่อปิด/ไปรูปถัดไป
           <a href={cur.linkUrl} {...(cur.linkNewTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
             {img}
           </a>
@@ -150,9 +132,7 @@ export default function PopupModal({ popups, labels }: { popups: PopupItem[]; la
         )}
       </div>
 
-      {/* โหลดรูปถัดไปไว้ก่อน */}
       {next && (
-        // eslint-disable-next-line @next/next/no-img-element
         <img src={next.imageUrl} alt="" aria-hidden className="hidden" />
       )}
     </div>

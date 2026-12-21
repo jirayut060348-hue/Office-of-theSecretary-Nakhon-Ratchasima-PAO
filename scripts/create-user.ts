@@ -1,10 +1,3 @@
-/**
- * สร้าง/รีเซ็ตบัญชีผู้ใช้ในฐานข้อมูลที่ DATABASE_URL ชี้อยู่ — ไม่แตะข้อมูลอื่น
- *
- *   npm run create-user -- <username> <password> [admin|editor]
- *
- * ถ้ามีชื่อผู้ใช้นี้อยู่แล้ว จะเปลี่ยนรหัสผ่านและสิทธิ์ให้ตามที่ระบุ
- */
 import { PrismaClient, Role } from "@prisma/client";
 import bcrypt from "bcryptjs";
 

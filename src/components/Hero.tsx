@@ -3,17 +3,13 @@ import { getLayoutData } from "@/lib/site";
 import { pick } from "@/lib/i18n";
 import { safeHref } from "@/lib/url";
 
-/** หน่วงเวลาอนิเมชั่น (ms) — ใช้กับ .sp-anim-up / .sp-anim-pop ใน globals.css */
 const d = (ms: number) => ({ "--sp-d": `${ms}ms` }) as React.CSSProperties;
 
-/** ส่วนหัวหน้าแรก — ชื่อเว็บ/คำอธิบาย/โลโก้/รูปพื้นหลัง อ่านจากตั้งค่าเว็บตามภาษาที่แสดง */
 export default async function Hero() {
   const { setting: s, name, nameAlt, logo, lang, t, menus, departments } = await getLayoutData();
   const description = pick(lang, s?.description, s?.descriptionEn);
   const headerImage = safeHref(s?.headerImageUrl);
 
-  // ทางลัดบริการหลัก — แสดงใต้ hero ให้ประชาชนเข้าถึงได้ในคลิกเดียว
-  // เรียงตามลำดับเมนูด้านบน (ตั้งค่าเมนูเปลี่ยนลำดับ → ทางลัดเปลี่ยนตาม) · ที่ไม่มีในเมนูไปอยู่ท้าย
   const menuOrder = (href: string) => {
     const i = menus.findIndex((m) => m.url === href);
     return i === -1 ? Number.MAX_SAFE_INTEGER : i;
@@ -31,7 +27,6 @@ export default async function Hero() {
     <>
       <section
         className="sp-hero text-white bg-cover bg-center"
-        // มีรูปส่วนหัว → วางรูปไว้ใต้สีธีมโปร่งแสง ให้ตัวอักษรยังอ่านง่าย
         style={
           headerImage
             ? {
@@ -42,7 +37,6 @@ export default async function Hero() {
       >
         <div className="max-w-6xl mx-auto px-4 pt-12 pb-24 sm:pt-16 sm:pb-28 flex flex-col md:flex-row items-center gap-6 md:gap-10 text-center md:text-left">
           <div className="sp-anim-pop shrink-0">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={logo}
               alt={name}
@@ -71,7 +65,6 @@ export default async function Hero() {
               </Link>
             </div>
 
-            {/* ปุ่มฝ่ายต่าง ๆ → หน้าของฝ่าย (กิจกรรม / เอกสาร / ระบบ) */}
             {departments.length > 0 && (
               <div className="sp-anim-up mt-6" style={d(600)}>
                 <p className="text-xs sm:text-sm text-white/80 mb-2">{t.deptStructures}</p>
@@ -92,7 +85,6 @@ export default async function Hero() {
         </div>
       </section>
 
-      {/* ทางลัดบริการ — วางทับขอบล่างของ hero */}
       <nav aria-label={t.quickLinks} className="relative z-10 max-w-6xl mx-auto px-4 -mt-14 sm:-mt-16">
         <ul className="grid grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-3 bg-white rounded-2xl shadow-lg border border-line p-2 sm:p-3">
           {quickLinks.map((q, i) => (

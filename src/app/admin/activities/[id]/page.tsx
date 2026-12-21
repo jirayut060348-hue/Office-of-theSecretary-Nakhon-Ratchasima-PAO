@@ -12,7 +12,6 @@ export default async function EditActivityPage({
 }) {
   const scope = await requireDeptScopePage("activities");
   const { id } = await params;
-  // สมาชิกฝ่ายเปิดได้เฉพาะของฝ่ายตัวเอง (ของฝ่ายอื่น → 404)
   const activity = await prisma.activity.findFirst({
     where: { id, ...deptWhere(scope) },
     include: { images: { orderBy: { sortOrder: "asc" } } },

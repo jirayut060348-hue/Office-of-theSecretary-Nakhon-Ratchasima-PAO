@@ -30,7 +30,6 @@ function toDateInput(d: Date | null) {
   return new Date(d).toISOString().slice(0, 10);
 }
 
-/** หมวดตั้งต้น + หมวดที่เคยใช้แล้วในระบบ (หมวดที่พิมพ์เพิ่มเองจะโผล่ในรายการครั้งถัดไป) */
 async function getCategories(): Promise<string[]> {
   try {
     const rows = await prisma.document.findMany({ distinct: ["category"], select: { category: true }, orderBy: { category: "asc" } });
@@ -75,7 +74,6 @@ export default async function DocumentForm({ document }: { document?: Document }
 
       <DepartmentSelect defaultValue={document?.departmentId} hint="เอกสารนี้จะแสดงในหน้าของฝ่ายที่เลือก (ยังอยู่ในหน้าเอกสารดาวน์โหลดตามเดิม)" />
 
-      {/* ออนไลน์ (มี Blob) → อัปโหลดตรงไป Blob ไม่ติดขีดจำกัด 4.5 MB · ในเครื่อง → เก็บใน public/uploads */}
       <DocumentFileFields
         fileUrl={document?.fileUrl}
         fileType={document?.fileType}

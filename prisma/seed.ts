@@ -3,7 +3,6 @@ import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
 
-// รหัสผ่านบัญชีตัวอย่าง: อ่านจาก env ก่อน ถ้าเป็น production ต้องตั้งค่าเอง (ห้ามใช้ค่าเริ่มต้น)
 function seedPassword(envName: string, devDefault: string): string {
   const value = process.env[envName];
   if (value) return value;
@@ -14,14 +13,12 @@ function seedPassword(envName: string, devDefault: string): string {
 }
 
 async function main() {
-  // seed นี้ "ลบ" ข่าว/กิจกรรม/เมนู/เอกสาร/บุคลากร/E-Service/ป๊อปอัพ เดิมทั้งหมด แล้วใส่ข้อมูลตัวอย่างแทน
   if (process.env.NODE_ENV === "production" && process.env.ALLOW_PROD_SEED !== "yes") {
     throw new Error("ห้ามรัน seed บน production: จะลบข้อมูลจริง (ตรวจเนื้อหาใน seed ก่อน แล้วตั้ง ALLOW_PROD_SEED=yes ถ้าแน่ใจ)");
   }
 
   console.log("🌱 เริ่ม seed ข้อมูล...");
 
-  // ---- ผู้ดูแลระบบ ----
   const passwordHash = await bcrypt.hash(seedPassword("SEED_ADMIN_PASSWORD", "admin1234"), 10);
   await prisma.user.upsert({
     where: { email: "admin@sp.koratpao.local" },
@@ -36,7 +33,6 @@ async function main() {
   });
   console.log("  ✔ ผู้ดูแล: admin (หรือ admin@sp.koratpao.local) — รหัสผ่านจาก SEED_ADMIN_PASSWORD (dev: admin1234)");
 
-  // ---- สมาชิกตัวอย่าง (EDITOR = เจ้าหน้าที่) ----
   const memberHash = await bcrypt.hash(seedPassword("SEED_MEMBER_PASSWORD", "member1234"), 10);
   await prisma.user.upsert({
     where: { email: "member@sp.koratpao.local" },
@@ -51,7 +47,6 @@ async function main() {
   });
   console.log("  ✔ สมาชิก: member@sp.koratpao.local — รหัสผ่านจาก SEED_MEMBER_PASSWORD (dev: member1234)");
 
-  // ---- ตั้งค่าเว็บ (singleton) ----
   const existingSetting = await prisma.siteSetting.findFirst();
   if (!existingSetting) {
     await prisma.siteSetting.create({
@@ -71,7 +66,6 @@ async function main() {
     });
   }
 
-  // ---- เมนูนำทาง ----
   const menus = [
     { label: "หน้าแรก", labelEn: "Home", url: "/" },
     { label: "ข่าวประชาสัมพันธ์", labelEn: "News", url: "/news" },
@@ -86,7 +80,6 @@ async function main() {
     await prisma.menuItem.create({ data: { ...menus[i], sortOrder: i } });
   }
 
-  // ---- ข่าวประชาสัมพันธ์ ----
   await prisma.news.deleteMany();
   const newsData = [
     {
@@ -112,7 +105,6 @@ async function main() {
     await prisma.news.create({ data: { ...newsData[i], sortOrder: i } });
   }
 
-  // ---- กิจกรรม ----
   await prisma.activity.deleteMany();
   const activityData = [
     {
@@ -150,7 +142,6 @@ async function main() {
     });
   }
 
-  // ---- ระบบสารสนเทศ Online ----
   await prisma.onlineSystem.deleteMany();
   const systems = [
     { name: "ระบบกล้อง CCTV อบจ.นครราชสีมา", nameEn: "CCTV System", systemUrl: "#" },
@@ -162,7 +153,6 @@ async function main() {
     await prisma.onlineSystem.create({ data: { ...systems[i], sortOrder: i } });
   }
 
-  // ---- หน่วยงานที่เกี่ยวข้อง ----
   await prisma.agency.deleteMany();
   const agencies = [
     { name: "องค์การบริหารส่วนจังหวัดนครราชสีมา", websiteUrl: "https://www.koratpao.go.th/" },
@@ -174,7 +164,6 @@ async function main() {
     await prisma.agency.create({ data: { ...agencies[i], sortOrder: i } });
   }
 
-  // ---- ทำเนียบบุคลากร ----
   await prisma.personnel.deleteMany();
   const personnel = [
     { name: "(ระบุชื่อ–สกุล)", position: "หัวหน้าสำนักปลัดองค์การบริหารส่วนจังหวัดนครราชสีมา", department: "ผู้บริหาร", isLead: true },
@@ -190,7 +179,6 @@ async function main() {
     await prisma.personnel.create({ data: { ...personnel[i], sortOrder: i } });
   }
 
-  // ---- เอกสารดาวน์โหลด ----
   await prisma.document.deleteMany();
   const documents = [
     { title: "แผนพัฒนาท้องถิ่น (พ.ศ. 2566–2570)", category: "แผนงาน", fileType: "PDF", fileSize: "2.4 MB", fileUrl: "/uploads/documents/sample.pdf" },
@@ -205,7 +193,6 @@ async function main() {
     await prisma.document.create({ data: { ...documents[i], sortOrder: i } });
   }
 
-  // ---- E-Service บริการออนไลน์ ----
   await prisma.eService.deleteMany();
   const eservices = [
     { icon: "📢", title: "รับเรื่องร้องเรียน / ร้องทุกข์", description: "แจ้งเรื่องร้องเรียนการทุจริต หรือร้องทุกข์ปัญหาความเดือดร้อนออนไลน์", serviceUrl: "#" },
@@ -219,7 +206,6 @@ async function main() {
     await prisma.eService.create({ data: { ...eservices[i], sortOrder: i } });
   }
 
-  // ---- ป๊อปอัพ ----
   await prisma.popup.deleteMany();
   await prisma.popup.create({
     data: {

@@ -8,7 +8,6 @@ import { readUrl } from "@/lib/url";
 import { runAction, type ActionResult } from "@/lib/action";
 import { assertOwned, resolveDepartmentId } from "@/lib/departments";
 
-// ผู้ดูแลระบบ: จัดการได้ทุกระบบ · สมาชิกฝ่าย: เฉพาะระบบของฝ่ายตัวเอง · เจ้าหน้าที่ (EDITOR): ไม่มีสิทธิ์
 export async function saveSystem(formData: FormData): Promise<ActionResult> {
   return runAction(async () => {
     const scope = await assertDeptScope("systems");

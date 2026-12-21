@@ -1,11 +1,9 @@
 import { getDepartmentOptions } from "@/lib/departments";
 import { getCurrentUser } from "@/lib/authz";
 
-/** ช่องเลือก "ฝ่ายที่เกี่ยวข้อง" ในฟอร์มหลังบ้าน (กิจกรรม / เอกสาร / ระบบออนไลน์) */
 export default async function DepartmentSelect({ defaultValue, hint }: { defaultValue?: string | null; hint?: string }) {
   const user = await getCurrentUser();
 
-  // สมาชิกฝ่าย: ล็อกเป็นฝ่ายตัวเอง (ฝั่งเซิร์ฟเวอร์บังคับซ้ำอีกชั้น ไม่ว่าฟอร์มจะส่งอะไรมา)
   if (user?.role === "MEMBER") {
     return (
       <div>

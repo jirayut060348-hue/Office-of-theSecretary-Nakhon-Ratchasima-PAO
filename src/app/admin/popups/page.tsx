@@ -50,7 +50,6 @@ export default async function PopupListPage() {
               <li key={p.id} className="bg-white rounded-xl border border-line shadow-sm p-4 flex flex-col sm:flex-row gap-4">
                 <a href={img} target="_blank" rel="noopener noreferrer" className="shrink-0 w-full sm:w-28 h-40 sm:h-28 rounded-lg overflow-hidden bg-slate-100 border border-slate-200 grid place-items-center">
                   {img ? (
-                    // eslint-disable-next-line @next/next/no-img-element
                     <img src={img} alt={name} className="w-full h-full object-contain" />
                   ) : (
                     <span className="text-xs text-slate-400">รูปไม่ถูกต้อง</span>

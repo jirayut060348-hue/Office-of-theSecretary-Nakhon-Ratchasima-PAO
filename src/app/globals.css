@@ -2,18 +2,16 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ===== ธีม: ค่าเริ่มต้น = สีประจำองค์กร อบจ.นครราชสีมา (ส้ม / ครีม / น้ำตาลเข้ม) =====
-   root layout จะเขียนทับตัวแปรเหล่านี้ตามธีมที่เลือกในหลังบ้าน (src/lib/themes.ts) */
 :root {
-  --brand: #e06c12;        /* สีหลัก */
+  --brand: #e06c12;
   --brand-deep: #b4560c;
   --brand-soft: #f0a35a;
-  --ink: #1c1917;          /* สีเข้ม (ตัวอักษร/footer) */
-  --cream: #fdf6ec;        /* พื้นรอง */
+  --ink: #1c1917;
+  --cream: #fdf6ec;
   --cream-deep: #f6e8d4;
   --cream-light: #fffaf4;
   --bg: #fbf6f1;
-  --gray: #6b6a66;         /* เทาอุ่น (ตัวอักษรรอง) */
+  --gray: #6b6a66;
   --border: #ecdcc6;
 }
 
@@ -28,12 +26,10 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* เลื่อนไปยัง #section แล้วไม่ให้หัวข้อถูกแถบเมนู (sticky) บัง */
 section[id] {
   scroll-margin-top: 5rem;
 }
 
-/* พื้นหลัง hero: ส้มองค์กร + ลวดลายวงกลมจาง ๆ */
 .sp-hero {
   background:
     radial-gradient(circle at 85% 20%, rgba(255, 255, 255, 0.14) 0, rgba(255, 255, 255, 0) 38%),
@@ -41,12 +37,10 @@ section[id] {
     linear-gradient(135deg, var(--brand-deep) 0%, var(--brand) 100%);
 }
 
-/* พื้นรองรูป (การ์ดที่ไม่มีรูป) */
 .sp-placeholder {
   background: linear-gradient(135deg, var(--cream) 0%, var(--cream-deep) 100%);
 }
 
-/* โฟกัสคีย์บอร์ดให้เห็นชัด (การเข้าถึง) */
 a:focus-visible,
 button:focus-visible,
 select:focus-visible,
@@ -55,12 +49,10 @@ input:focus-visible {
   outline-offset: 2px;
 }
 
-/* พื้นหลังโทนส้มองค์กร (ใช้ใน hero/ปุ่มเด่น) */
 .sp-gradient {
   background: linear-gradient(135deg, var(--brand-deep) 0%, var(--brand) 100%);
 }
 
-/* เส้นใต้หัวข้อหมวด — สีส้มองค์กร */
 .sp-heading::after {
   content: "";
   display: block;
@@ -71,14 +63,12 @@ input:focus-visible {
   border-radius: 9999px;
 }
 
-/* การ์ด — ขอบบนสีส้มองค์กร */
 .sp-card {
   @apply bg-white rounded-xl shadow-sm hover:shadow-lg transition-shadow duration-300 overflow-hidden;
   border: 1px solid var(--border);
   border-top: 3px solid var(--brand);
 }
 
-/* ป๊อปอัพประกาศ — พื้นหลังค่อย ๆ จาง + กล่องเลื่อนขึ้นเล็กน้อย (ปิดเมื่อผู้ใช้ตั้งค่าลดการเคลื่อนไหว) */
 @keyframes sp-popup-fade {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -93,9 +83,6 @@ input:focus-visible {
   .sp-popup-fade,
   .sp-popup-in { animation: none; }
 }
-
-/* ===================== อนิเมชั่นหน้าเว็บ =====================
-   ทั้งหมดปิดอัตโนมัติเมื่อผู้ใช้ตั้งค่า "ลดการเคลื่อนไหว" ในระบบ (prefers-reduced-motion) */
 
 @keyframes sp-fade-up {
   from { opacity: 0; transform: translateY(24px); }
@@ -115,13 +102,10 @@ input:focus-visible {
   100% { transform: translate(0, 0) scale(1); }
 }
 
-/* hero: ข้อความค่อย ๆ ลอยขึ้นทีละบรรทัด (หน่วงด้วย --sp-d) */
 .sp-anim-up { animation: sp-fade-up 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: var(--sp-d, 0ms); }
 .sp-anim-pop { animation: sp-pop 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: var(--sp-d, 0ms); }
-/* โลโก้ลอยขึ้นลงช้า ๆ */
 .sp-float { animation: sp-float 6s ease-in-out infinite; }
 
-/* hero: วงกลมแสงจาง ๆ ลอยไปมาด้านหลัง */
 .sp-hero { position: relative; overflow: hidden; isolation: isolate; }
 .sp-hero::before,
 .sp-hero::after {
@@ -135,13 +119,9 @@ input:focus-visible {
 .sp-hero::before { width: 420px; height: 420px; top: -140px; right: -80px; animation: sp-drift 14s ease-in-out infinite; }
 .sp-hero::after { width: 320px; height: 320px; bottom: -160px; left: 8%; animation: sp-drift 18s ease-in-out infinite reverse; }
 
-/* การ์ดที่เป็นลิงก์: ยกขึ้นเล็กน้อยเมื่อชี้ */
 .sp-card { transition: box-shadow 0.3s ease, transform 0.3s ease; }
 a.sp-card:hover { transform: translateY(-4px); }
 
-/* เลื่อนจอแล้วค่อย ๆ ปรากฏ: การ์ด (.sp-card) และสิ่งที่ใส่ .sp-reveal
-   ซ่อนเฉพาะเมื่อ JavaScript ทำงาน (คลาส sp-js บน <html>) — ปิด JS เนื้อหายังแสดงครบ
-   ScrollReveal.tsx จะใส่ .sp-in เมื่อเลื่อนมาถึง */
 .sp-js :where(.sp-card, .sp-reveal):not(.sp-in) { opacity: 0; transform: translateY(28px); }
 .sp-revealing {
   transition: opacity 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
@@ -158,7 +138,6 @@ a.sp-card:hover { transform: translateY(-4px); }
   a.sp-card:hover { transform: none; }
 }
 
-/* ปุ่ม/ลิงก์เน้น สีส้ม */
 .sp-accent {
   background: var(--brand);
   color: #fff;

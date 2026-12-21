@@ -22,7 +22,6 @@ async function getSetting() {
   }
 }
 
-/** กล่องหัวข้อของแต่ละกลุ่มการตั้งค่า */
 function Group({ id, title, desc, children }: { id: string; title: string; desc?: string; children: React.ReactNode }) {
   return (
     <section id={id} className="bg-white rounded-xl border border-line shadow-sm scroll-mt-20">
@@ -45,7 +44,6 @@ export default async function SettingsPage() {
       <h1 className="text-xl font-bold text-slate-800">ตั้งค่าเว็บไซต์</h1>
       <p className="text-sm text-slate-500 mt-1 mb-4">ข้อมูลในหน้านี้แสดงบนหน้าเว็บสาธารณะ — กดบันทึกครั้งเดียวที่ด้านล่าง</p>
 
-      {/* ทางลัดไปแต่ละกลุ่ม */}
       <nav className="flex flex-wrap gap-2 mb-5 text-sm" aria-label="กลุ่มการตั้งค่า">
         {[
           ["#general", "ข้อมูลทั่วไป"],
@@ -212,7 +210,6 @@ export default async function SettingsPage() {
           <p className="text-xs text-slate-400">ขึ้นบรรทัดใหม่ได้ตามปกติ — หน้าเว็บจะแสดงตามที่พิมพ์</p>
         </Group>
 
-        {/* ปุ่มบันทึกติดล่างจอ */}
         <div className="sticky bottom-0 -mx-1 px-1 py-3 bg-gradient-to-t from-page via-page to-transparent">
           <button className="px-6 py-2.5 rounded-lg sp-gradient text-white font-semibold shadow">บันทึกการตั้งค่า</button>
         </div>

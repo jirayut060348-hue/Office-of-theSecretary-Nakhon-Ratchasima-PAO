@@ -10,7 +10,6 @@ export const dynamic = "force-dynamic";
 const input =
   "w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand";
 
-/** จัดการผังโครงสร้างฝ่าย (หน้าโปรไฟล์ของบุคลากรคนนี้) — ADMIN และสมาชิก */
 export default async function StructurePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const p = await prisma.personnel.findUnique({
@@ -19,7 +18,6 @@ export default async function StructurePage({ params }: { params: Promise<{ id: 
   });
   if (!p) notFound();
 
-  // จัดกลุ่มตามชื่องาน (ลำดับกลุ่ม = ตามคนแรกของงานนั้น) · ไม่ระบุงานอยู่กลุ่มแรก
   const groups: { section: string | null; members: typeof p.structureMembers }[] = [];
   for (const m of p.structureMembers) {
     let g = groups.find((x) => x.section === m.section);
@@ -36,7 +34,6 @@ export default async function StructurePage({ params }: { params: Promise<{ id: 
         <p className="text-sm text-slate-500">ผู้เข้าชมกดการ์ดของ {p.name} แล้วจะเห็นผังนี้</p>
       </div>
 
-      {/* หัวข้อผัง */}
       <ActionForm action={saveStructureInfo} className="bg-white rounded-xl border border-line shadow-sm p-5 space-y-4">
         <input type="hidden" name="personnelId" value={p.id} />
         <div className="grid sm:grid-cols-2 gap-4">
@@ -66,7 +63,6 @@ export default async function StructurePage({ params }: { params: Promise<{ id: 
         <button className="px-5 py-2 rounded-lg sp-gradient text-white font-medium">บันทึกหัวข้อ</button>
       </ActionForm>
 
-      {/* รายชื่อในผัง */}
       <div className="bg-white rounded-xl border border-line shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3 p-4 border-b border-line">
           <h2 className="font-semibold text-slate-800">รายชื่อในผัง ({p.structureMembers.length} คน)</h2>
@@ -94,7 +90,6 @@ export default async function StructurePage({ params }: { params: Promise<{ id: 
                   <li key={m.id} className="flex items-center gap-3 px-4 py-3 hover:bg-cream-light">
                     <span className="w-10 h-12 shrink-0 rounded-md overflow-hidden bg-cream-deep border border-line grid place-items-center text-slate-400">
                       {m.photoUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
                         <img src={m.photoUrl} alt="" className="w-full h-full object-cover" />
                       ) : (
                         <span aria-hidden>👤</span>

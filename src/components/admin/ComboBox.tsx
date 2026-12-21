@@ -2,12 +2,6 @@
 
 import { useId, useMemo, useRef, useState } from "react";
 
-/**
- * ช่องเลือกแบบ dropdown ที่พิมพ์ค่าใหม่ได้ (แทน <datalist> ที่หน้าตาต่างกันในแต่ละเบราว์เซอร์)
- * - คลิก/โฟกัส → รายการเลื่อนลงใต้ช่อง, พิมพ์เพื่อกรอง
- * - พิมพ์ค่าที่ไม่มีในรายการ → มีตัวเลือก "+ เพิ่ม ..." (หรือกด Enter ใช้ค่านั้นได้เลย)
- * - ส่งค่าไปกับฟอร์มผ่าน name ตามปกติ
- */
 export default function ComboBox({
   name,
   options,
@@ -27,7 +21,7 @@ export default function ComboBox({
   const inputRef = useRef<HTMLInputElement>(null);
   const [value, setValue] = useState(defaultValue);
   const [open, setOpen] = useState(false);
-  const [filtering, setFiltering] = useState(false); // กรองเฉพาะตอนพิมพ์ — เปิดเฉย ๆ เห็นทุกตัวเลือก
+  const [filtering, setFiltering] = useState(false);
   const [active, setActive] = useState(-1);
 
   const text = value.trim();
@@ -54,7 +48,7 @@ export default function ComboBox({
       e.preventDefault();
       setActive((i) => Math.max(0, i - 1));
     } else if (e.key === "Enter" && open) {
-      e.preventDefault(); // ไม่ส่งฟอร์มตอนกำลังเลือก
+      e.preventDefault();
       const it = items[active];
       choose(it === undefined || it === "__add__" ? text : it);
     } else if (e.key === "Escape") {
@@ -111,7 +105,6 @@ export default function ComboBox({
                 key={it}
                 role="option"
                 aria-selected={selected}
-                // mousedown + preventDefault: เลือกได้ก่อนช่องเสียโฟกัส
                 onMouseDown={(e) => { e.preventDefault(); choose(isAdd ? text : it); }}
                 onMouseEnter={() => setActive(i)}
                 className={`flex items-center gap-2 px-3 py-2 text-sm cursor-pointer ${

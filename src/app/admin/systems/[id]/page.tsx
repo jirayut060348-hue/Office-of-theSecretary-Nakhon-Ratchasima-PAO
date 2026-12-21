@@ -12,7 +12,6 @@ export default async function EditSystemPage({
 }) {
   const scope = await requireDeptScopePage("systems");
   const { id } = await params;
-  // สมาชิกฝ่ายเปิดได้เฉพาะของฝ่ายตัวเอง (ของฝ่ายอื่น → 404)
   const system = await prisma.onlineSystem.findFirst({ where: { id, ...deptWhere(scope) } });
   if (!system) notFound();
 

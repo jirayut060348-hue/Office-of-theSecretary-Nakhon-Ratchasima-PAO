@@ -3,7 +3,6 @@ import { prisma } from "@/lib/prisma";
 
 export type Stat = { value: string; label: string };
 
-/** อ่านค่าตั้งค่าเว็บ (แถวเดียว) — cache ต่อ 1 request ใช้ร่วมกันได้หลาย component */
 export const getSiteSetting = cache(async () => {
   try {
     return await prisma.siteSetting.findFirst();
@@ -12,7 +11,6 @@ export const getSiteSetting = cache(async () => {
   }
 });
 
-/** แปลง stats (JSON) จาก DB → รายการที่ใช้ได้จริง (กันข้อมูลรูปแบบผิด) */
 export function parseStats(raw: unknown): Stat[] {
   if (!Array.isArray(raw)) return [];
   return raw
@@ -24,7 +22,6 @@ export function parseStats(raw: unknown): Stat[] {
     .slice(0, 6);
 }
 
-/** ข้อความเริ่มต้นของหน้านโยบาย (ใช้เมื่อผู้ดูแลยังไม่ได้กรอกเอง) — เป็นแม่แบบทั่วไป ควรให้ฝ่ายกฎหมายตรวจก่อนใช้จริง */
 export const DEFAULT_PRIVACY = `สำนักปลัดองค์การบริหารส่วนจังหวัดนครราชสีมา ("หน่วยงาน") ให้ความสำคัญกับการคุ้มครองข้อมูลส่วนบุคคลของผู้ใช้บริการเว็บไซต์ ตามพระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562
 
 1. ข้อมูลที่เก็บรวบรวม

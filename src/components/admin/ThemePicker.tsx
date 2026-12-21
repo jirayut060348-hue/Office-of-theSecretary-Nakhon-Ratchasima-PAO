@@ -3,10 +3,6 @@
 import { useState } from "react";
 import { CUSTOM_THEME, DEFAULT_THEME, THEME_PRESETS, deriveTheme, isHexColor, resolveTheme } from "@/lib/themes";
 
-/**
- * เลือกธีมสีของเว็บ — การ์ดตัวอย่างสีของแต่ละธีม + ธีม "กำหนดเอง" (เลือกสีหลักเอง)
- * ส่งค่า theme + primaryColor เข้า Server Action ผ่าน input ในฟอร์ม
- */
 export default function ThemePicker({ theme, primaryColor }: { theme?: string | null; primaryColor?: string | null }) {
   const initial = theme === CUSTOM_THEME || THEME_PRESETS.some((t) => t.id === theme) ? theme! : DEFAULT_THEME;
   const [selected, setSelected] = useState(initial);
@@ -42,7 +38,6 @@ export default function ThemePicker({ theme, primaryColor }: { theme?: string | 
           );
         })}
 
-        {/* ธีมกำหนดเอง */}
         <div role="radio" aria-checked={selected === CUSTOM_THEME} tabIndex={0} onClick={() => setSelected(CUSTOM_THEME)}
           onKeyDown={(e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); setSelected(CUSTOM_THEME); } }}
           className={card(selected === CUSTOM_THEME)}>
@@ -68,7 +63,6 @@ export default function ThemePicker({ theme, primaryColor }: { theme?: string | 
         </div>
       </div>
 
-      {/* ตัวอย่างหน้าตา */}
       <div className="rounded-xl overflow-hidden border border-slate-200" aria-label="ตัวอย่างธีม">
         <div className="px-4 py-3 text-white text-sm font-semibold" style={{ background: `linear-gradient(135deg, ${preview.brandDeep} 0%, ${preview.brand} 100%)` }}>
           ตัวอย่างแถบเมนู / ส่วนหัว

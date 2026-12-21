@@ -11,7 +11,7 @@ import { isFrequency, isShowOn } from "@/lib/popup";
 
 function refresh() {
   revalidatePath("/admin/popups");
-  revalidatePath("/", "layout"); // ป๊อปอัพอาจแสดงทุกหน้า
+  revalidatePath("/", "layout");
 }
 
 export async function savePopup(formData: FormData): Promise<ActionResult> {
@@ -58,7 +58,6 @@ export async function savePopup(formData: FormData): Promise<ActionResult> {
   });
 }
 
-/** เปิด/ปิดป๊อปอัพจากหน้ารายการ */
 export async function togglePopup(formData: FormData): Promise<ActionResult> {
   return runAction(async () => {
     await assertAuth();

@@ -4,14 +4,8 @@ import { deptName, deptNameEn } from "@/lib/departments";
 
 export type DeptInfo = { id: string; position: string; positionEn: string | null; isActive: boolean } | null;
 
-/** select ที่ใช้คู่กับ <DeptBadge> — ใส่ใน include ของ prisma */
 export const deptBadgeSelect = { select: { id: true, position: true, positionEn: true, isActive: true } } as const;
 
-/**
- * ป้ายบอกว่า "ฝ่ายไหนเป็นผู้ลง" ข่าว/กิจกรรม
- * - size="md": หน้ารายละเอียด (กดไปหน้าฝ่ายได้)
- * - size="sm": บนการ์ดในหน้ารายการ (เป็นข้อความเฉย ๆ เพราะการ์ดทั้งใบเป็นลิงก์อยู่แล้ว)
- */
 export default function DeptBadge({
   dept,
   lang,

@@ -15,7 +15,6 @@ type Params = Promise<{ id: string }>;
 
 async function getNews(id: string) {
   try {
-    // แสดงเฉพาะข่าวที่เผยแพร่ (ข่าวที่ซ่อนอยู่ → 404)
     return await prisma.news.findFirst({
       where: { id, isActive: true },
       include: { images: { orderBy: { sortOrder: "asc" } }, department: deptBadgeSelect },
@@ -54,7 +53,6 @@ export default async function NewsDetailPage({ params }: { params: Params }) {
 
   const title = pick(lang, news.title, news.titleEn);
 
-  // รูปปก + แกลเลอรี ไม่ให้ซ้ำ และเก็บเฉพาะ URL ที่ปลอดภัย
   const gallery = [...(news.imageUrl ? [news.imageUrl] : []), ...news.images.map((i) => i.imageUrl)]
     .map((u) => safeHref(u))
     .filter((v, idx, arr): v is string => !!v && arr.indexOf(v) === idx);
@@ -84,20 +82,17 @@ export default async function NewsDetailPage({ params }: { params: Params }) {
         )}
 
         {img && (
-          // eslint-disable-next-line @next/next/no-img-element
           <img src={img} alt={title} className="w-full rounded-xl mt-6 border border-slate-100" />
         )}
 
         <div className="mt-6 text-slate-700 leading-relaxed whitespace-pre-line">{pick(lang, news.content, news.contentEn)}</div>
 
-        {/* รูปประกอบที่เหลือ — กดเพื่อเปิดรูปเต็มในแท็บใหม่ */}
         {gallery.length > 1 && (
           <>
             <h2 className="mt-10 mb-3 font-semibold text-slate-800">{t.newsGallery} ({gallery.length} {t.photos})</h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {gallery.slice(1).map((src, i) => (
                 <a key={src} href={src} target="_blank" rel="noopener noreferrer" className="block group overflow-hidden rounded-lg border border-slate-100">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={src} alt={`${title} ${t.imageNo} ${i + 2}`} loading="lazy" className="w-full aspect-square object-cover transition-transform duration-300 group-hover:scale-105" />
                 </a>
               ))}

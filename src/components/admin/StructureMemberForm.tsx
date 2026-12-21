@@ -27,7 +27,6 @@ export const LEVELS = [
 const input =
   "w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand";
 
-/** ฟอร์มเพิ่ม/แก้ไขคนในผังโครงสร้างฝ่าย */
 export default function StructureMemberForm({
   personnelId,
   member,
@@ -35,7 +34,7 @@ export default function StructureMemberForm({
 }: {
   personnelId: string;
   member?: Member;
-  sections?: string[]; // ชื่องานที่มีอยู่แล้วในผังนี้ — ให้เลือกซ้ำได้ ไม่ต้องพิมพ์ใหม่
+  sections?: string[];
 }) {
   const back = `/admin/personnel/${personnelId}/structure`;
   return (

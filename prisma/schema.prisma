@@ -1,8 +1,3 @@
-// =====================================================================
-//  Prisma Schema — เว็บไซต์สำนักปลัด อบจ.นครราชสีมา (จำลองจาก sp.koratpao.go.th)
-//  ฐานข้อมูล: PostgreSQL | รองรับ 2 ภาษา (ไทย/อังกฤษ)
-// =====================================================================
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -12,12 +7,9 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// ---------------------------------------------------------------------
-// ผู้ดูแลระบบ (ใช้ล็อกอินเข้าหลังบ้าน /login)
-// ---------------------------------------------------------------------
 model User {
   id           String   @id @default(cuid())
-  username     String?  @unique            // ชื่อผู้ใช้สำหรับล็อกอิน (ตัวพิมพ์เล็ก) — ล็อกอินด้วยอีเมลก็ได้
+  username     String?  @unique
   email        String   @unique
   name         String?
   passwordHash String
@@ -26,7 +18,6 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  // ใช้กับบทบาท MEMBER เท่านั้น: ฝ่ายที่ดูแล (หัวหน้าฝ่ายในทำเนียบบุคลากร)
   departmentId String?
   department   Personnel? @relation("DeptMembers", fields: [departmentId], references: [id], onDelete: SetNull)
 
@@ -39,21 +30,18 @@ model User {
 enum Role {
   ADMIN
   EDITOR
-  MEMBER // สมาชิกฝ่าย: จัดการกิจกรรม/เอกสาร/ระบบออนไลน์ เฉพาะฝ่ายตัวเอง
+  MEMBER
 }
 
-// ---------------------------------------------------------------------
-// ข่าวประชาสัมพันธ์
-// ---------------------------------------------------------------------
 model News {
   id         String   @id @default(cuid())
-  title      String                       // หัวข้อ (ไทย)
-  titleEn    String?                      // หัวข้อ (อังกฤษ)
-  content    String                       // เนื้อหา (ไทย)
-  contentEn  String?                      // เนื้อหา (อังกฤษ)
-  imageUrl   String?                      // รูปหลัก
-  publishedAt DateTime @default(now())    // วันที่เผยแพร่
-  isActive   Boolean  @default(true)      // แสดง/ซ่อน
+  title      String
+  titleEn    String?
+  content    String
+  contentEn  String?
+  imageUrl   String?
+  publishedAt DateTime @default(now())
+  isActive   Boolean  @default(true)
   sortOrder  Int      @default(0)
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
@@ -61,9 +49,9 @@ model News {
   authorId   String?
   author     User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
 
-  images     NewsImage[]                  // แกลเลอรีรูปหลายรูป (รูปแรก = imageUrl/รูปปก)
+  images     NewsImage[]
 
-  departmentId String?                    // ฝ่ายที่ลงข่าว (หัวหน้าฝ่ายใน Personnel) — แสดงบนหน้าข่าว
+  departmentId String?
   department   Personnel? @relation("DeptNews", fields: [departmentId], references: [id], onDelete: SetNull)
 
   @@index([isActive, publishedAt])
@@ -80,18 +68,15 @@ model NewsImage {
   @@index([newsId, sortOrder])
 }
 
-// ---------------------------------------------------------------------
-// กิจกรรม
-// ---------------------------------------------------------------------
 model Activity {
   id           String   @id @default(cuid())
   title        String
   titleEn      String?
-  description  String                     // เนื้อหา (ตรงกับเว็บจริง)
+  description  String
   descriptionEn String?
-  location     String?                    // สถานที่จัดกิจกรรม (แสดง 📍)
-  imageUrl     String?                    // รูปปก (thumbnail)
-  eventDate    DateTime?                  // วันที่จัดกิจกรรม
+  location     String?
+  imageUrl     String?
+  eventDate    DateTime?
   isActive     Boolean  @default(true)
   sortOrder    Int      @default(0)
   createdAt    DateTime @default(now())
@@ -100,9 +85,9 @@ model Activity {
   authorId     String?
   author       User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
 
-  images       ActivityImage[]            // แกลเลอรีรูปหลายรูป
+  images       ActivityImage[]
 
-  departmentId String?                    // ฝ่ายที่จัดกิจกรรม (หัวหน้าฝ่ายใน Personnel) — แสดงในหน้า /departments/[id]
+  departmentId String?
   department   Personnel? @relation("DeptActivities", fields: [departmentId], references: [id], onDelete: SetNull)
 
   @@index([isActive, eventDate])
@@ -117,35 +102,29 @@ model ActivityImage {
   activity   Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
 }
 
-// ---------------------------------------------------------------------
-// ระบบสารสนเทศ Online (ลิงก์ไปยังระบบต่าง ๆ)
-// ---------------------------------------------------------------------
 model OnlineSystem {
   id         String   @id @default(cuid())
   name       String
   nameEn     String?
-  iconUrl    String?                      // ไอคอน/โลโก้ระบบ
-  systemUrl  String                       // URL ปลายทาง
+  iconUrl    String?
+  systemUrl  String
   isActive   Boolean  @default(true)
   sortOrder  Int      @default(0)
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
-  departmentId String?                    // ฝ่ายที่ดูแลระบบ (หัวหน้าฝ่ายใน Personnel)
+  departmentId String?
   department   Personnel? @relation("DeptSystems", fields: [departmentId], references: [id], onDelete: SetNull)
 
   @@index([isActive, sortOrder])
   @@index([departmentId])
 }
 
-// ---------------------------------------------------------------------
-// หน่วยงานที่เกี่ยวข้อง (ลิงก์ไปเว็บหน่วยงานอื่น)
-// ---------------------------------------------------------------------
 model Agency {
   id         String   @id @default(cuid())
   name       String
   nameEn     String?
-  imageUrl   String?                      // โลโก้หน่วยงาน
+  imageUrl   String?
   websiteUrl String
   isActive   Boolean  @default(true)
   sortOrder  Int      @default(0)
@@ -155,31 +134,25 @@ model Agency {
   @@index([isActive, sortOrder])
 }
 
-// ---------------------------------------------------------------------
-// ป๊อปอัพประกาศ (แสดงตอนเปิดหน้าแรก)
-// ---------------------------------------------------------------------
 model Popup {
   id         String   @id @default(cuid())
-  title      String?                      // หัวข้อ (ไทย) — ใช้เป็น alt ของรูปด้วย
+  title      String?
   titleEn    String?
   imageUrl   String
-  linkUrl    String?                      // คลิกรูปแล้วไปที่ลิงก์นี้ (ว่าง = ไม่มีลิงก์)
-  linkNewTab Boolean  @default(true)      // เปิดลิงก์ในแท็บใหม่
+  linkUrl    String?
+  linkNewTab Boolean  @default(true)
   isEnabled  Boolean  @default(false)
-  startAt    DateTime?                    // เริ่มแสดง (ว่าง = ทันที)
-  endAt      DateTime?                    // หยุดแสดง (ว่าง = ไม่มีกำหนด)
-  showOn     String   @default("home")    // "home" = หน้าแรกเท่านั้น | "all" = ทุกหน้า
-  frequency  String   @default("daily")   // "always" ทุกครั้ง | "session" ครั้งเดียวต่อการเปิดเบราว์เซอร์ | "daily" วันละครั้ง
-  sortOrder  Int      @default(0)         // หลายป๊อปอัพ → แสดงต่อกันตามลำดับ
+  startAt    DateTime?
+  endAt      DateTime?
+  showOn     String   @default("home")
+  frequency  String   @default("daily")
+  sortOrder  Int      @default(0)
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
   @@index([isEnabled, sortOrder])
 }
 
-// ---------------------------------------------------------------------
-// เมนูนำทาง (Navbar) — จัดการเมนูได้จากหลังบ้าน
-// ---------------------------------------------------------------------
 model MenuItem {
   id         String   @id @default(cuid())
   label      String
@@ -192,28 +165,24 @@ model MenuItem {
   children   MenuItem[] @relation("MenuTree")
 }
 
-// ---------------------------------------------------------------------
-// ทำเนียบบุคลากร (แยกตามฝ่าย)
-// ---------------------------------------------------------------------
 model Personnel {
   id          String   @id @default(cuid())
-  name        String                        // ชื่อ-สกุล (ไทย)
-  nameEn      String?                       // ชื่อ-สกุล (อังกฤษ)
-  position    String                        // ตำแหน่ง (ไทย)
-  positionEn  String?                       // ตำแหน่ง (อังกฤษ)
-  department  String                        // ฝ่าย เช่น "ฝ่ายบริหารงานทั่วไป"
-  photoUrl    String?                       // รูปบุคลากร
-  structureTitle    String?                 // หัวข้อหน้าโปรไฟล์ เช่น "โครงสร้างฝ่ายอำนวยการ"
+  name        String
+  nameEn      String?
+  position    String
+  positionEn  String?
+  department  String
+  photoUrl    String?
+  structureTitle    String?
   structureTitleEn  String?
-  structureImageUrl String?                 // (เดิม) รูปผังโครงสร้างฝ่าย — แสดงเมื่อยังไม่มีรายชื่อใน structureMembers
-  structureMembers  StructureMember[]       // ผังโครงสร้างฝ่าย (รายชื่อ + รูป) — แก้ไขได้เฉพาะ ADMIN
-  // หัวหน้าฝ่าย (isLead = false) ใช้เป็น "ฝ่าย" ด้วย — กิจกรรม/เอกสาร/ระบบ ผูกกับฝ่ายผ่าน departmentId
+  structureImageUrl String?
+  structureMembers  StructureMember[]
   deptNews       News[]         @relation("DeptNews")
   deptActivities Activity[]     @relation("DeptActivities")
   deptDocuments  Document[]     @relation("DeptDocuments")
   deptSystems    OnlineSystem[] @relation("DeptSystems")
   deptMembers    User[]         @relation("DeptMembers")
-  isLead      Boolean  @default(false)      // เป็นหัวหน้าสำนักปลัด (แสดงบนสุด)
+  isLead      Boolean  @default(false)
   isActive    Boolean  @default(true)
   sortOrder   Int      @default(0)
   createdAt   DateTime @default(now())
@@ -222,19 +191,18 @@ model Personnel {
   @@index([isActive, department, sortOrder])
 }
 
-// คนในผังโครงสร้างฝ่าย (หน้าโปรไฟล์ /personnel/[id]) — แสดงเป็นชั้น ๆ ตาม level แล้วเรียงตาม sortOrder
 model StructureMember {
   id          String    @id @default(cuid())
   personnelId String
   personnel   Personnel @relation(fields: [personnelId], references: [id], onDelete: Cascade)
-  name        String                        // ชื่อ-สกุล (ไทย)
+  name        String
   nameEn      String?
-  position    String?                       // ตำแหน่ง (ไทย)
+  position    String?
   positionEn  String?
   photoUrl    String?
-  section     String?                       // ชื่องาน/ฝ่ายงาน เช่น "งานธุรการ" — คนที่ชื่องานเดียวกันแสดงเป็นคอลัมน์เดียวกัน
+  section     String?
   sectionEn   String?
-  level       Int       @default(2)         // ชั้นในผัง: 1 = บนสุด (หัวหน้า)
+  level       Int       @default(2)
   sortOrder   Int       @default(0)
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
@@ -242,41 +210,35 @@ model StructureMember {
   @@index([personnelId, level, sortOrder])
 }
 
-// ---------------------------------------------------------------------
-// เอกสารดาวน์โหลด
-// ---------------------------------------------------------------------
 model Document {
   id          String   @id @default(cuid())
-  title       String                        // ชื่อเอกสาร (ไทย)
+  title       String
   titleEn     String?
-  category    String                        // หมวด เช่น "แผนงาน" "รายงาน" "แบบฟอร์ม"
-  fileUrl     String                        // ไฟล์เอกสาร
-  fileType    String   @default("PDF")      // ประเภทไฟล์: PDF / DOCX / XLSX
-  fileSize    String?                        // ขนาดไฟล์ (ข้อความ เช่น "2.4 MB")
+  category    String
+  fileUrl     String
+  fileType    String   @default("PDF")
+  fileSize    String?
   publishedAt DateTime @default(now())
   isActive    Boolean  @default(true)
   sortOrder   Int      @default(0)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  departmentId String?                      // ฝ่ายเจ้าของเอกสาร (หัวหน้าฝ่ายใน Personnel)
+  departmentId String?
   department   Personnel? @relation("DeptDocuments", fields: [departmentId], references: [id], onDelete: SetNull)
 
   @@index([isActive, category, publishedAt])
   @@index([departmentId])
 }
 
-// ---------------------------------------------------------------------
-// E-Service บริการออนไลน์
-// ---------------------------------------------------------------------
 model EService {
   id            String   @id @default(cuid())
-  title         String                       // ชื่อบริการ (ไทย)
+  title         String
   titleEn       String?
-  description   String                       // คำอธิบายสั้น (ไทย)
+  description   String
   descriptionEn String?
-  icon          String   @default("💻")      // อิโมจิไอคอน
-  serviceUrl    String                       // URL ปลายทางของบริการ
+  icon          String   @default("💻")
+  serviceUrl    String
   isActive      Boolean  @default(true)
   sortOrder     Int      @default(0)
   createdAt     DateTime @default(now())
@@ -285,9 +247,6 @@ model EService {
   @@index([isActive, sortOrder])
 }
 
-// ---------------------------------------------------------------------
-// ตั้งค่าเว็บไซต์/ธีม + ข้อมูลติดต่อ (มีแถวเดียว singleton)
-// ---------------------------------------------------------------------
 model SiteSetting {
   id             String  @id @default(cuid())
   siteName       String  @default("สำนักปลัดองค์การบริหารส่วนจังหวัดนครราชสีมา")
@@ -296,32 +255,28 @@ model SiteSetting {
   descriptionEn  String?
   logoUrl        String?
   faviconUrl     String?
-  headerImageUrl String?                  // รูปพื้นหลังส่วนหัว (hero) หน้าแรก
-  theme          String  @default("orange")   // id ธีม (src/lib/themes.ts) หรือ "custom"
-  primaryColor   String  @default("#e06c12")  // สีหลักเมื่อเลือกธีม "custom"
+  headerImageUrl String?
+  theme          String  @default("orange")
+  primaryColor   String  @default("#e06c12")
 
-  // ภาษา
-  defaultLang    String  @default("th")   // ภาษาเริ่มต้นของเว็บ: "th" | "en"
-  langSwitcher   Boolean @default(true)   // แสดงปุ่มสลับภาษา TH/EN ให้ผู้เข้าชม
+  defaultLang    String  @default("th")
+  langSwitcher   Boolean @default(true)
 
-  // ติดต่อเรา
   address        String?
   addressEn      String?
   phone          String?
   email          String?
   facebookUrl    String?
-  mapEmbedUrl    String?                  // iframe Google Maps
-  officeHours    String?                  // เวลาทำการ เช่น "จันทร์–ศุกร์ 08:30–16:30 น."
+  mapEmbedUrl    String?
+  officeHours    String?
   officeHoursEn  String?
 
-  // ตัวเลขสถิติหน้าแรก: [{ "value": "32", "label": "อำเภอ" }, ...]
   stats          Json?
 
-  // ท้ายเว็บ + นโยบาย
-  footerCredit   String?                  // เช่น "พัฒนาโดย ฝ่าย..."
+  footerCredit   String?
   footerCreditEn String?
-  privacyPolicy  String?                  // นโยบายความเป็นส่วนตัว (ข้อความยาว)
-  termsOfService String?                  // เงื่อนไขการใช้งาน (ข้อความยาว)
+  privacyPolicy  String?
+  termsOfService String?
 
   updatedAt      DateTime @updatedAt
 }

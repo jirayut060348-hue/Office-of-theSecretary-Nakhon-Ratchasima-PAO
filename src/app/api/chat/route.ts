@@ -6,11 +6,6 @@ import { pick, formatDate, type Lang } from "@/lib/i18n";
 import { safeHref } from "@/lib/url";
 import { deptName, deptNameEn } from "@/lib/departments";
 
-/**
- * ผู้ช่วยอัตโนมัติ (ChatBot) — ไม่ใช้ AI: จับคำสำคัญ → พาไปฟังก์ชันของเว็บ + ค้นหาข้อมูลในเว็บ
- * อ่านอย่างเดียว ไม่บันทึกข้อความผู้ใช้
- */
-
 export const dynamic = "force-dynamic";
 
 type Link = { label: string; href: string; external?: boolean };
@@ -71,7 +66,6 @@ const T = {
   },
 };
 
-/** คำสำคัญของแต่ละหัวข้อ (เทียบแบบ "มีคำนี้อยู่ในข้อความ" ไม่สนตัวพิมพ์) */
 const INTENTS: { key: string; words: string[] }[] = [
   { key: "thanks", words: ["ขอบคุณ", "thank", "thx"] },
   { key: "hello", words: ["สวัสดี", "หวัดดี", "hello", "hi ", "เริ่มต้น", "ช่วยอะไรได้", "help", "เมนู"] },
@@ -93,7 +87,6 @@ function detectIntent(q: string): string | null {
   return null;
 }
 
-/** คำค้น: ตัดคำทั่วไป/คำถามออก เหลือส่วนที่น่าจะเป็นชื่อสิ่งที่หา */
 function searchTerm(q: string): string {
   return q
     .replace(/(อยาก|ต้องการ|ขอ|หา|ค้นหา|ดู|ที่ไหน|ยังไง|อย่างไร|ได้ไหม|ไหม|หน่อย|ครับ|ค่ะ|คะ|นะ|เกี่ยวกับ|เรื่อง|search|find|where|how|please)/gi, " ")
@@ -115,7 +108,6 @@ async function reply(q: string, lang: Lang): Promise<ChatReply> {
   const chips = L.chips;
   if (q.length > MAX_LEN) return { text: L.tooLong, chips };
 
-  // ชื่อฝ่ายตรง ๆ → หน้าฝ่าย
   const depts = await departments(lang);
   const lower = q.toLowerCase();
   const dept = depts.find((d) => lower.includes(d.name.toLowerCase()) || lower.includes(d.name.replace(/^ฝ่าย/, "").toLowerCase()));
@@ -177,7 +169,6 @@ async function reply(q: string, lang: Lang): Promise<ChatReply> {
       return {
         text: L.eservice,
         links: [
-          // ยังไม่ได้ใส่ลิงก์จริง ("#") → พาไปหน้า E-Service แทน
           ...rows.map((e) => {
             const href = safeHref(e.serviceUrl);
             const ok = !!href && href !== "#";
@@ -192,7 +183,6 @@ async function reply(q: string, lang: Lang): Promise<ChatReply> {
     case "complaint": {
       const rows = await prisma.onlineSystem.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } });
       const intent = detectIntent(q);
-      // ถามเจาะจง (เช่น "กล้อง cctv") → แสดงเฉพาะระบบที่ชื่อมีคำนั้น · ไม่เจาะจง → แสดงทั้งหมด
       const words = (intent === "complaint" ? ["ร้องเรียน", "ร้องทุกข์", "complain"] : ["cctv", "กล้อง", "สารบรรณ", "จองห้อง", "ห้องประชุม"]).filter(
         (w) => intent === "complaint" || lower.includes(w),
       );
@@ -249,7 +239,6 @@ async function reply(q: string, lang: Lang): Promise<ChatReply> {
       };
   }
 
-  // ไม่ตรงหัวข้อไหน → ค้นชื่อข่าว / กิจกรรม / เอกสาร / E-Service
   const term = searchTerm(q);
   if (term.length >= 2) {
     const like = (field: string) => ({ [field]: { contains: term, mode: "insensitive" as const } });

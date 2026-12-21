@@ -7,7 +7,6 @@ const config: Config = {
   ],
   theme: {
     extend: {
-      // สีธีม — อ่านจาก CSS variables ที่ root layout ใส่ไว้ตามธีมที่เลือกในหลังบ้าน (ดู src/lib/themes.ts)
       colors: {
         brand: {
           DEFAULT: "var(--brand)",

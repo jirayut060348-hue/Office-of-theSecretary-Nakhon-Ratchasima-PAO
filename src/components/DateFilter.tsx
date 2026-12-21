@@ -4,10 +4,6 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { DICTS, type Lang } from "@/lib/i18n";
 
-/**
- * ช่องค้นหา — ใช้ร่วมกันหน้าข่าวและหน้ากิจกรรม
- * - พิมพ์แล้วกด Enter / ปุ่มค้นหา → อัปเดต URL เช่น /news?q=คำค้น
- */
 export default function DateFilter({
   basePath,
   initial,
@@ -15,7 +11,7 @@ export default function DateFilter({
   ariaLabel = "ค้นหา",
   lang = "th",
 }: {
-  basePath: string; // เช่น "/news" หรือ "/activities"
+  basePath: string;
   initial: { q?: string };
   searchLabel?: string;
   ariaLabel?: string;

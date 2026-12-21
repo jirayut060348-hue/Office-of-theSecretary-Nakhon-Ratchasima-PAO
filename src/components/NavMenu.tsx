@@ -8,11 +8,6 @@ import { safeHref } from "@/lib/url";
 type MenuItem = { id: string; label: string; url: string };
 type SubItem = { href: string; label: string };
 
-/**
- * เมนูหลัก: จอใหญ่แสดงเป็นแถว / จอเล็กเป็นปุ่ม ☰ เปิด-ปิด + ไฮไลต์หน้าปัจจุบัน
- * เมนูที่มีเมนูย่อย (submenus[url]) เป็น dropdown แบบ "กดเปิด-กดปิด" — เปิดค้างไว้จนกว่าจะกดอีกครั้ง,
- * กดนอกเมนู, กด Esc หรือเลือกรายการ
- */
 type Labels = { mainMenu: string; openMenu: string; closeMenu: string };
 
 export default function NavMenu({
@@ -25,18 +20,16 @@ export default function NavMenu({
   labels: Labels;
 }) {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false); // แผงเมนูมือถือ
-  const [dropdown, setDropdown] = useState<string | null>(null); // id ของเมนูที่ dropdown เปิดอยู่ (จอใหญ่)
-  const [expanded, setExpanded] = useState<string | null>(null); // เมนูย่อยที่กางอยู่ (มือถือ)
+  const [open, setOpen] = useState(false);
+  const [dropdown, setDropdown] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState<string | null>(null);
   const navRef = useRef<HTMLElement>(null);
 
-  // เปลี่ยนหน้าแล้วปิดเมนูทั้งหมด
   useEffect(() => {
     setOpen(false);
     setDropdown(null);
   }, [pathname]);
 
-  // dropdown เปิดอยู่: กดนอกเมนู หรือกด Esc → ปิด
   useEffect(() => {
     if (!dropdown) return;
     const onDown = (e: MouseEvent) => {
@@ -68,7 +61,6 @@ export default function NavMenu({
 
   return (
     <>
-      {/* จอใหญ่ */}
       <nav ref={navRef} className="hidden lg:flex items-center gap-0.5 text-[15px]" aria-label={labels.mainMenu}>
         {items.map((m) =>
           m.subs.length === 0 ? (
@@ -117,7 +109,6 @@ export default function NavMenu({
         )}
       </nav>
 
-      {/* ปุ่มเมนูมือถือ */}
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -129,7 +120,6 @@ export default function NavMenu({
         {open ? "✕" : "☰"}
       </button>
 
-      {/* แผงเมนูมือถือ */}
       {open && (
         <nav
           id="mobile-menu"

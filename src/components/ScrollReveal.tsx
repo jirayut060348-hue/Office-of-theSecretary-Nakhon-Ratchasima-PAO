@@ -3,18 +3,13 @@
 import { useEffect } from "react";
 
 const SELECTOR = ".sp-card:not(.sp-in), .sp-reveal:not(.sp-in)";
-const DURATION = 700; // ต้องตรงกับ .sp-revealing ใน globals.css
-const STAGGER = 90;   // การ์ดที่โผล่พร้อมกันจะไล่ขึ้นทีละใบ
+const DURATION = 700;
+const STAGGER = 90;
 
-/**
- * ให้การ์ด (.sp-card) และสิ่งที่มีคลาส .sp-reveal ค่อย ๆ ลอยขึ้นเมื่อเลื่อนจอมาถึง
- * วางไว้ครั้งเดียวใน root layout — คอยจับองค์ประกอบใหม่เมื่อเปลี่ยนหน้าด้วย
- */
 export default function ScrollReveal() {
   useEffect(() => {
     const show = (el: HTMLElement) => el.classList.add("sp-in");
 
-    // ผู้ใช้ตั้งค่าลดการเคลื่อนไหว หรือเบราว์เซอร์เก่า → แสดงทันที
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
       const all = () => document.querySelectorAll<HTMLElement>(SELECTOR).forEach(show);
       all();
@@ -33,7 +28,6 @@ export default function ScrollReveal() {
           const delay = Math.min(i++, 6) * STAGGER;
           el.style.setProperty("--sp-d", `${delay}ms`);
           el.classList.add("sp-revealing", "sp-in");
-          // จบแล้วเอา transition ชั่วคราวออก ให้ hover ของการ์ดกลับมาทำงานปกติ
           window.setTimeout(() => {
             el.classList.remove("sp-revealing");
             el.style.removeProperty("--sp-d");

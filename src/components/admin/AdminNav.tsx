@@ -6,7 +6,6 @@ import { useEffect, useState } from "react";
 
 type Item = { href: string; label: string; icon: string };
 
-// เมนูของสมาชิกฝ่าย (MEMBER) — เฉพาะงานของฝ่ายตัวเอง
 const MEMBER_NAV: Item[] = [
   { href: "/admin", label: "แดชบอร์ด", icon: "🏠" },
   { href: "/admin/activities", label: "กิจกรรมของฝ่าย", icon: "📷" },
@@ -14,7 +13,6 @@ const MEMBER_NAV: Item[] = [
   { href: "/admin/systems", label: "ระบบที่ให้บริการ", icon: "⚙" },
 ];
 
-// เมนูเนื้อหา — เจ้าหน้าที่ (EDITOR) และผู้ดูแล (ADMIN) เข้าได้
 const NAV: Item[] = [
   { href: "/admin", label: "แดชบอร์ด", icon: "🏠" },
   { href: "/admin/news", label: "ข่าวประชาสัมพันธ์", icon: "📰" },
@@ -25,7 +23,6 @@ const NAV: Item[] = [
   { href: "/admin/popups", label: "ป๊อปอัพประกาศ", icon: "🪧" },
 ];
 
-// เมนูสำหรับผู้ดูแลระบบ (ADMIN) เท่านั้น
 const ADMIN_NAV: Item[] = [
   { href: "/admin/eservice", label: "E-Service", icon: "💻" },
   { href: "/admin/systems", label: "ระบบออนไลน์", icon: "⚙" },
@@ -33,12 +30,6 @@ const ADMIN_NAV: Item[] = [
   { href: "/admin/settings", label: "ตั้งค่าเว็บ", icon: "🛠" },
 ];
 
-/**
- * แถบเมนูหลังบ้าน
- * - จอใหญ่: แถบด้านซ้ายคงที่
- * - จอเล็ก: ซ่อน → กดปุ่ม ☰ บนแถบด้านบนเพื่อเลื่อนออกมา
- * - ไฮไลต์เมนูของหน้าปัจจุบัน
- */
 export default function AdminNav({
   role,
   roleText,
@@ -48,11 +39,11 @@ export default function AdminNav({
   logo = "/logo.png",
 }: {
   role: string;
-  roleText: string; // เช่น "ผู้ดูแลระบบ", "สมาชิกฝ่ายอำนวยการ"
+  roleText: string;
   userName: string;
   userLine: string;
-  signOutSlot: React.ReactNode; // ฟอร์มออกจากระบบ (server action) ส่งมาจาก layout
-  logo?: string; // โลโก้จากตั้งค่าเว็บ
+  signOutSlot: React.ReactNode;
+  logo?: string;
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -83,7 +74,6 @@ export default function AdminNav({
   const sidebar = (
     <div className="h-full flex flex-col bg-ink text-white">
       <Link href="/admin" className="flex items-center gap-3 px-5 py-4 border-b border-white/10">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={logo} alt="" className="w-10 h-10 rounded-full bg-white object-contain shrink-0" />
         <span className="leading-tight">
           <span className="block font-bold">ระบบจัดการเว็บไซต์</span>
@@ -126,10 +116,8 @@ export default function AdminNav({
 
   return (
     <>
-      {/* จอใหญ่ */}
       <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen">{sidebar}</aside>
 
-      {/* จอเล็ก: แถบบน + ลิ้นชักเมนู */}
       <div className="lg:hidden fixed top-0 inset-x-0 z-40 h-14 bg-ink text-white flex items-center gap-3 px-3 shadow">
         <button
           type="button"

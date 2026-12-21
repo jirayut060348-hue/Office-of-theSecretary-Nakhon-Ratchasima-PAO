@@ -11,10 +11,8 @@ import { getLayoutData } from "@/lib/site";
 import { pick } from "@/lib/i18n";
 import { ContentCard, CardGrid, EmptyState } from "@/components/Cards";
 
-// ดึงข้อมูลสดจาก DB ทุกครั้ง (เว็บหน่วยงานอัปเดตข่าวบ่อย)
 export const dynamic = "force-dynamic";
 
-// ค่า fallback เผื่อฐานข้อมูลยังไม่พร้อม (ยังไม่ migrate/seed) — หน้าจะยังเปิดได้
 const FALLBACK_CONTACT = {
   address: "อำเภอเมือง จังหวัดนครราชสีมา",
   phone: "044-000-000",
@@ -34,7 +32,6 @@ async function getData() {
     ]);
     return { ok: true as const, news, activities, systems, agencies };
   } catch {
-    // DB ยังไม่พร้อม — คืนค่า fallback เพื่อให้หน้าแสดงได้
     return { ok: false as const, news: [], activities: [], systems: [], agencies: [] };
   }
 }
@@ -64,7 +61,6 @@ export default async function Home() {
         </div>
       )}
 
-      {/* ข่าวประชาสัมพันธ์ */}
       <Section id="news" title={t.newsLatest} moreHref="/news" moreLabel={t.newsAll}>
         {d.news.length ? (
           <CardGrid>
@@ -90,7 +86,6 @@ export default async function Home() {
         )}
       </Section>
 
-      {/* กิจกรรม */}
       <Section id="activities" title={t.activitiesLatest} alt moreHref="/activities" moreLabel={t.activitiesAll}>
         {d.activities.length ? (
           <CardGrid>
@@ -117,7 +112,6 @@ export default async function Home() {
         )}
       </Section>
 
-      {/* ระบบสารสนเทศ Online + หน่วยงานที่เกี่ยวข้อง */}
       <Section id="systems" title={t.systems}>
         {d.systems.length ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -132,7 +126,6 @@ export default async function Home() {
                   className="sp-card p-5 flex flex-col items-center text-center gap-3 group"
                 >
                   {icon ? (
-                    // eslint-disable-next-line @next/next/no-img-element
                     <img src={icon} alt="" className="w-14 h-14 object-contain" />
                   ) : (
                     <span aria-hidden className="w-14 h-14 rounded-full sp-gradient text-white grid place-items-center text-2xl">⚙</span>
@@ -163,7 +156,6 @@ export default async function Home() {
                   className="sp-reveal flex items-center gap-3 rounded-xl border border-line bg-cream p-4 hover:border-brand hover:shadow-md hover:-translate-y-1 transition duration-300 group"
                 >
                   {agLogo ? (
-                    // eslint-disable-next-line @next/next/no-img-element
                     <img src={agLogo} alt="" className="w-11 h-11 object-contain shrink-0 rounded bg-white" />
                   ) : (
                     <span aria-hidden className="w-11 h-11 shrink-0 rounded-lg bg-white border border-line grid place-items-center text-lg">🏛</span>

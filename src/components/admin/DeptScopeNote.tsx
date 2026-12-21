@@ -1,6 +1,5 @@
 import type { DeptScope } from "@/lib/authz";
 
-/** แถบบอกสมาชิกฝ่ายว่ากำลังเห็นเฉพาะรายการของฝ่ายตัวเอง (ADMIN/EDITOR ไม่แสดง) */
 export default function DeptScopeNote({ scope }: { scope: DeptScope }) {
   if (!scope.deptId) return null;
   return (

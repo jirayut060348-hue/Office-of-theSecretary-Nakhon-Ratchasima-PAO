@@ -1,11 +1,3 @@
-/**
- * ย้ายลำดับเมนูด้านบน (ตาราง MenuItem) ในฐานข้อมูลที่ DATABASE_URL ชี้อยู่
- *
- *   npx tsx scripts/move-menu.ts                      → แสดงลำดับปัจจุบัน
- *   npx tsx scripts/move-menu.ts "<ชื่อเมนู>" <ลำดับ>   → ย้ายเมนูไปลำดับที่ (เริ่มที่ 1)
- *
- * นับเฉพาะเมนูระดับบนสุด แล้วเรียง sortOrder ใหม่เป็น 0,1,2,... ทั้งชุด
- */
 import { PrismaClient } from "@prisma/client";
 
 const p = new PrismaClient();

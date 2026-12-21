@@ -16,7 +16,6 @@ type Props = { params: Promise<{ id: string }> };
 
 const TEAM_PREVIEW = 8;
 
-/** หน้าของแต่ละฝ่าย: หัวหน้าฝ่าย + บุคลากร + กิจกรรม + เอกสาร + ระบบที่ฝ่ายดูแล (ผูกผ่าน departmentId ในหลังบ้าน) */
 async function getDepartment(id: string) {
   try {
     return await prisma.personnel.findFirst({
@@ -58,11 +57,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: `${title} | ${name}` };
 }
 
-/** วงกลมรูปคน — ไม่มีรูป → อักษรตัวแรกของชื่อ */
 function Avatar({ src, name, className }: { src: string | null | undefined; name: string; className: string }) {
   const url = safeHref(src);
   if (url) {
-    // eslint-disable-next-line @next/next/no-img-element
     return <img src={url} alt={name} loading="lazy" className={`${className} rounded-full object-cover bg-slate-100`} />;
   }
   const initial = name.replace(/^(นาย|นางสาว|นาง|ว่าที่\S*|Mr\.?|Mrs\.?|Ms\.?|Miss)\s*/i, "").trim().charAt(0) || "?";
@@ -90,7 +87,6 @@ export default async function DepartmentPage({ params }: Props) {
     fileSize: x.fileSize,
     publishedAt: x.publishedAt.toISOString(),
   }));
-  // ทีมงาน: ไม่นับหัวหน้าฝ่ายซ้ำ (ถ้าในผังใส่ชื่อหัวหน้าไว้ด้วย)
   const team = d.structureMembers.filter((m) => m.name.trim() !== d.name.trim());
   const [featured, ...restActivities] = d.deptActivities;
 
@@ -127,7 +123,6 @@ export default async function DepartmentPage({ params }: Props) {
     <main className="bg-slate-50/60">
       <Navbar />
 
-      {/* ส่วนหัว: ชื่อฝ่าย + หัวหน้าฝ่าย + สถิติ */}
       <section className="relative overflow-hidden sp-gradient text-white">
         <div aria-hidden className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-white/10 blur-2xl" />
         <div aria-hidden className="pointer-events-none absolute -bottom-32 -left-20 w-80 h-80 rounded-full bg-white/10 blur-2xl" />
@@ -153,7 +148,6 @@ export default async function DepartmentPage({ params }: Props) {
           <div className="flex flex-col md:flex-row items-center gap-6 sm:gap-8 text-center md:text-left">
             <div className="relative shrink-0">
               {photo ? (
-                // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={photo}
                   alt={headName}
@@ -192,7 +186,6 @@ export default async function DepartmentPage({ params }: Props) {
             </div>
           </div>
 
-          {/* สถิติของฝ่าย — กดแล้วเลื่อนไปยังหัวข้อนั้น */}
           <div className="mt-8 sm:mt-10 grid grid-cols-2 lg:grid-cols-4 gap-3">
             {stats.map((s) => (
               <a
@@ -213,7 +206,6 @@ export default async function DepartmentPage({ params }: Props) {
         </div>
       </section>
 
-      {/* แถบหัวข้อ */}
       <nav aria-label={title} className="bg-white border-b border-line shadow-sm">
         <div className="max-w-6xl mx-auto px-4 flex gap-1 overflow-x-auto text-sm font-medium">
           {stats.map((s) => (
@@ -229,7 +221,6 @@ export default async function DepartmentPage({ params }: Props) {
       </nav>
 
       <div className="max-w-6xl mx-auto px-4 py-10 sm:py-14 space-y-16">
-        {/* บุคลากรในฝ่าย */}
         <section aria-labelledby="dept-team-title">
           <div id="dept-team-title" className="sr-only">{t.deptTeam}</div>
           {heading(
@@ -279,7 +270,6 @@ export default async function DepartmentPage({ params }: Props) {
           )}
         </section>
 
-        {/* กิจกรรม */}
         <section aria-labelledby="dept-activities-title">
           <div id="dept-activities-title" className="sr-only">{t.deptActivities}</div>
           {heading(
@@ -295,7 +285,6 @@ export default async function DepartmentPage({ params }: Props) {
             empty("📸", t.deptActivitiesNone)
           ) : (
             <div className="space-y-6">
-              {/* กิจกรรมล่าสุด — การ์ดใหญ่ */}
               {(() => {
                 const img = safeHref(featured.imageUrl);
                 const at = pick(lang, featured.title, featured.titleEn);
@@ -303,7 +292,6 @@ export default async function DepartmentPage({ params }: Props) {
                   <Link href={`/activities/${featured.id}`} className="sp-card grid md:grid-cols-5 overflow-hidden group">
                     <div className="relative md:col-span-3 aspect-video md:aspect-auto md:min-h-[300px] bg-slate-100 overflow-hidden">
                       {img ? (
-                        // eslint-disable-next-line @next/next/no-img-element
                         <img src={img} alt={at} className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
                       ) : (
                         <div className="absolute inset-0 grid place-items-center text-slate-300">{t.noImage}</div>
@@ -341,7 +329,6 @@ export default async function DepartmentPage({ params }: Props) {
                       <Link key={a.id} href={`/activities/${a.id}`} className="sp-card flex flex-col group">
                         <div className="relative aspect-video bg-slate-100 overflow-hidden">
                           {img ? (
-                            // eslint-disable-next-line @next/next/no-img-element
                             <img src={img} alt={at} loading="lazy" className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
                           ) : (
                             <div className="w-full h-full grid place-items-center text-slate-300 text-sm">{t.noImage}</div>
@@ -370,7 +357,6 @@ export default async function DepartmentPage({ params }: Props) {
           )}
         </section>
 
-        {/* เอกสาร */}
         <section aria-labelledby="dept-documents-title">
           <div id="dept-documents-title" className="sr-only">{t.deptDocuments}</div>
           {heading("dept-documents", "📄", t.deptDocuments, docs.length)}
@@ -385,7 +371,6 @@ export default async function DepartmentPage({ params }: Props) {
           )}
         </section>
 
-        {/* ระบบออนไลน์ */}
         <section aria-labelledby="dept-systems-title">
           <div id="dept-systems-title" className="sr-only">{t.deptSystems}</div>
           {heading("dept-systems", "💻", t.deptSystems, d.deptSystems.length)}
@@ -404,7 +389,6 @@ export default async function DepartmentPage({ params }: Props) {
                     className="sp-card p-5 flex flex-col items-center text-center gap-3 group hover:-translate-y-1 transition-transform"
                   >
                     {icon ? (
-                      // eslint-disable-next-line @next/next/no-img-element
                       <img src={icon} alt="" className="w-14 h-14 object-contain" />
                     ) : (
                       <span aria-hidden className="w-14 h-14 rounded-2xl sp-gradient text-white grid place-items-center text-2xl">⚙</span>
@@ -419,7 +403,6 @@ export default async function DepartmentPage({ params }: Props) {
           )}
         </section>
 
-        {/* ฝ่ายอื่น ๆ */}
         {others.length > 0 && (
           <section aria-labelledby="dept-others" className="pt-10 border-t border-line">
             <h2 id="dept-others" className="text-lg sm:text-xl font-bold text-ink mb-5">

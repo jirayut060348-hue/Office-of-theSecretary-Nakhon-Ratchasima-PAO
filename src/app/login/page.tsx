@@ -10,7 +10,6 @@ const REMEMBER_KEY = "sp-remember-username";
 const input =
   "w-full pl-10 pr-3 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand";
 
-/** อนุญาตให้กลับไปเฉพาะหน้าในเว็บเดียวกัน (กัน open redirect) */
 function safeCallback(url: string | null): string {
   if (!url) return "/admin";
   try {
@@ -32,7 +31,6 @@ function LoginForm() {
   const [showPw, setShowPw] = useState(false);
   const pwRef = useRef<HTMLInputElement>(null);
 
-  // โหลดชื่อผู้ใช้ที่จำไว้ (เก็บในเบราว์เซอร์นี้เท่านั้น — ไม่เก็บรหัสผ่าน)
   useEffect(() => {
     const saved = localStorage.getItem(REMEMBER_KEY);
     if (saved) {
@@ -152,7 +150,6 @@ export default function LoginPage() {
       <div className="w-full max-w-sm">
         <div className="bg-white rounded-2xl shadow-2xl p-8">
           <div className="text-center mb-6">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/logo.png"
               alt="ตราสัญลักษณ์ องค์การบริหารส่วนจังหวัดนครราชสีมา"
@@ -163,7 +160,6 @@ export default function LoginPage() {
             <p className="text-xs text-slate-400 mt-0.5">สำนักปลัด อบจ.นครราชสีมา</p>
           </div>
 
-          {/* useSearchParams ต้องอยู่ใน Suspense */}
           <Suspense fallback={<div className="h-64" />}>
             <LoginForm />
           </Suspense>

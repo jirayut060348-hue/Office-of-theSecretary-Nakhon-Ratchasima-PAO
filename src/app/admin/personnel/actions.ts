@@ -37,7 +37,7 @@ export async function savePersonnel(formData: FormData): Promise<ActionResult> {
 
 export async function deletePersonnel(formData: FormData): Promise<ActionResult> {
   return runAction(async () => {
-    await assertAdmin(); // สมาชิกแก้ไขได้ แต่ลบไม่ได้
+    await assertAdmin();
     const id = String(formData.get("id") || "");
     if (id) {
       await prisma.personnel.delete({ where: { id } });

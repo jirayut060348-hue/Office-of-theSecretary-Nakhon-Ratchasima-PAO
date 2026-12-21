@@ -3,11 +3,6 @@ import { cookies } from "next/headers";
 import { getSiteSetting } from "./siteSettings";
 import { DICTS, LANG_COOKIE, isLang, type Lang } from "./i18n";
 
-/**
- * ภาษาที่ใช้แสดงผลของ request นี้
- * - เปิดปุ่มสลับภาษา → ใช้ภาษาที่ผู้เข้าชมเลือกไว้ (cookie) ถ้ามี
- * - ไม่เช่นนั้น → ภาษาเริ่มต้นที่ตั้งในหลังบ้าน
- */
 export const getLang = cache(async (): Promise<Lang> => {
   const s = await getSiteSetting();
   const fallback: Lang = isLang(s?.defaultLang) ? s.defaultLang : "th";
@@ -20,7 +15,6 @@ export const getLang = cache(async (): Promise<Lang> => {
   }
 });
 
-/** { lang, t } — t = ข้อความหน้าเว็บตามภาษา */
 export async function getI18n() {
   const lang = await getLang();
   return { lang, t: DICTS[lang] };

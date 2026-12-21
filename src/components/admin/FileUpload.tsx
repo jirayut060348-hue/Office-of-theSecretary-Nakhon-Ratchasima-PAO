@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { upload } from "@vercel/blob/client";
 
-const MAX_MB = 20; // ตรงกับ MAX_DOC_MB ใน /api/upload/file
+const MAX_MB = 20;
 const ACCEPT = ".pdf,.docx,.xlsx,application/pdf";
 const EXT_TYPE: Record<string, string> = { pdf: "PDF", docx: "DOCX", xlsx: "XLSX" };
 
@@ -11,11 +11,6 @@ function sizeText(bytes: number) {
   return bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
 
-/**
- * อัปโหลดไฟล์เอกสาร (PDF / DOCX / XLSX) — เลือกไฟล์หรือลากวาง
- * อัปโหลดเสร็จจะกรอก URL / ประเภทไฟล์ / ขนาดไฟล์ ในฟอร์มให้อัตโนมัติ
- * direct = true (ออนไลน์): ส่งไฟล์ตรงไป Vercel Blob ไม่ติดขีดจำกัด 4.5 MB
- */
 export default function FileUpload({
   defaultUrl,
   direct,
@@ -42,7 +37,6 @@ export default function FileUpload({
     try {
       let newUrl: string;
       if (direct) {
-        // ชื่อไฟล์จริงอาจเป็นภาษาไทย → ใช้ชื่อกลาง ๆ + นามสกุล (Blob เติมรหัสสุ่มต่อท้ายให้ไม่ซ้ำ)
         const blob = await upload(`documents/document.${ext}`, file, {
           access: "public",
           handleUploadUrl: "/api/upload/file",

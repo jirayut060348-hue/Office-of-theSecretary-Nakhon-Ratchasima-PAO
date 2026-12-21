@@ -4,7 +4,6 @@ import { formatDate } from "@/lib/i18n";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
-/** หน้าแสดงนโยบาย (ความเป็นส่วนตัว / เงื่อนไขการใช้งาน) — เนื้อหาแก้ได้จากหลังบ้าน */
 export default async function PolicyPage({
   title,
   body,

@@ -2,25 +2,22 @@ import Link from "next/link";
 import { formatDate, type Lang } from "@/lib/i18n";
 import { safeHref } from "@/lib/url";
 
-/* การ์ดข่าว / กิจกรรม — ใช้ซ้ำได้ */
 type Item = {
   id: string;
   title: string;
   content: string;
   imageUrl?: string | null;
   date?: Date | null;
-  location?: string | null; // สถานที่ (กิจกรรม)
-  href?: string | null;     // ลิงก์รายละเอียด (ถ้ามี ทั้งการ์ดจะคลิกได้)
+  location?: string | null;
+  href?: string | null;
 };
 
-// วันที่ใช้เวลาไทยเสมอ ให้ตรงกับที่เจ้าหน้าที่เลือกในหลังบ้าน
 export function ContentCard({ item, lang = "th", readMore = "อ่านต่อ", logo = "/logo.png" }: { item: Item; lang?: Lang; readMore?: string; logo?: string }) {
   const img = safeHref(item.imageUrl);
   const inner = (
     <>
       <div className="aspect-video bg-slate-100 overflow-hidden">
         {img ? (
-          // eslint-disable-next-line @next/next/no-img-element
           <img
             src={img}
             alt={item.title}
@@ -28,9 +25,7 @@ export function ContentCard({ item, lang = "th", readMore = "อ่านต่�
             className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
           />
         ) : (
-          // ไม่มีรูป → ตราสัญลักษณ์จาง ๆ บนพื้นครีม (ดูเรียบร้อยกว่ากล่องเทาเปล่า)
           <div className="sp-placeholder w-full h-full grid place-items-center">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={logo} alt="" className="w-16 h-16 object-contain opacity-25" />
           </div>
         )}

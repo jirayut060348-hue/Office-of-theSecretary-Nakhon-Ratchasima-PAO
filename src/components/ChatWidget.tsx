@@ -10,10 +10,6 @@ type Labels = { title: string; subtitle: string; open: string; close: string; pl
 
 const STORE_KEY = "sp-chat-v1";
 
-/**
- * ปุ่มแชทมุมขวาล่าง + หน้าต่างผู้ช่วยอัตโนมัติ (ตอบจาก /api/chat)
- * ไม่แสดงในหลังบ้าน/หน้า login · จำบทสนทนาไว้ระหว่างเปลี่ยนหน้า (sessionStorage ของแท็บนี้)
- */
 export default function ChatWidget({ labels }: { labels: Labels }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -26,7 +22,6 @@ export default function ChatWidget({ labels }: { labels: Labels }) {
 
   const hidden = pathname.startsWith("/admin") || pathname.startsWith("/login");
 
-  // โหลดบทสนทนาเดิม
   useEffect(() => {
     try {
       const raw = sessionStorage.getItem(STORE_KEY);
@@ -39,26 +34,21 @@ export default function ChatWidget({ labels }: { labels: Labels }) {
     } catch {}
   }, []);
 
-  // บันทึกบทสนทนา
   useEffect(() => {
     try {
       sessionStorage.setItem(STORE_KEY, JSON.stringify({ msgs: msgs.slice(-40), chips, open }));
     } catch {}
   }, [msgs, chips, open]);
 
-  // เปิดครั้งแรก → คำทักทาย
   useEffect(() => {
     if (open && msgs.length === 0 && !busy) void ask("", false);
     if (open) setTimeout(() => inputRef.current?.focus(), 50);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  // เลื่อนลงข้อความล่าสุด
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
   }, [msgs, busy]);
 
-  // Esc ปิด
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -104,7 +94,6 @@ export default function ChatWidget({ labels }: { labels: Labels }) {
           aria-label={labels.title}
           className="w-[calc(100vw-2rem)] sm:w-[370px] h-[min(560px,calc(100vh-7rem))] flex flex-col rounded-2xl bg-white shadow-2xl ring-1 ring-black/10 overflow-hidden sp-anim-pop"
         >
-          {/* หัวหน้าต่าง */}
           <header className="sp-gradient text-white px-4 py-3 flex items-center gap-3">
             <span aria-hidden className="w-9 h-9 rounded-full bg-white/20 grid place-items-center text-lg">🤖</span>
             <div className="min-w-0 flex-1 leading-tight">
@@ -119,7 +108,6 @@ export default function ChatWidget({ labels }: { labels: Labels }) {
             </button>
           </header>
 
-          {/* ข้อความ */}
           <div ref={listRef} className="flex-1 overflow-y-auto px-3 py-4 space-y-3 bg-slate-50" aria-live="polite">
             {msgs.map((m, i) =>
               m.from === "user" ? (
@@ -168,7 +156,6 @@ export default function ChatWidget({ labels }: { labels: Labels }) {
             )}
           </div>
 
-          {/* ปุ่มหัวข้อด่วน */}
           {chips.length > 0 && (
             <div className="px-3 py-2 flex gap-1.5 overflow-x-auto border-t border-line bg-white">
               {chips.map((c) => (
@@ -185,7 +172,6 @@ export default function ChatWidget({ labels }: { labels: Labels }) {
             </div>
           )}
 
-          {/* ช่องพิมพ์ */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -209,7 +195,6 @@ export default function ChatWidget({ labels }: { labels: Labels }) {
         </section>
       )}
 
-      {/* ปุ่มลอย */}
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}

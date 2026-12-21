@@ -24,7 +24,6 @@ export default function PersonnelForm({ personnel }: { personnel?: Personnel }) 
     <ActionForm action={savePersonnel} className="bg-white rounded-xl border border-line shadow-sm p-6 max-w-3xl space-y-4">
       {personnel && <input type="hidden" name="id" value={personnel.id} />}
 
-      {/* รูปบุคลากร — อยู่บนสุดให้เห็นชัด (ทั้งผู้ดูแลและสมาชิกเพิ่ม/เปลี่ยนรูปได้) */}
       <ImageUpload
         folder="personnel"
         name="photoUrl"
@@ -60,7 +59,6 @@ export default function PersonnelForm({ personnel }: { personnel?: Personnel }) 
         <input name="department" required defaultValue={personnel?.department} placeholder="เช่น ฝ่ายบริหารงานทั่วไป" className={input} />
       </div>
 
-      {/* ผังโครงสร้างฝ่าย (หน้าโปรไฟล์) — จัดการในหน้าแยก (ผู้ดูแลระบบและสมาชิก) */}
       {personnel && (
         <Link
           href={`/admin/personnel/${personnel.id}/structure`}

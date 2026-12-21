@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 
-/** ไอคอนที่ใช้บ่อยกับบริการของหน่วยงานราชการ */
 const ICONS: { icon: string; label: string }[] = [
   { icon: "💻", label: "ระบบออนไลน์" },
   { icon: "📝", label: "แบบฟอร์ม / ยื่นคำร้อง" },
@@ -40,10 +39,6 @@ const ICONS: { icon: string; label: string }[] = [
   { icon: "⚙", label: "ตั้งค่า / ระบบ" },
 ];
 
-/**
- * แถบเลือกไอคอน — คลิกเลือกได้ทันที หรือพิมพ์/วาง emoji อื่นเองในช่อง "อื่น ๆ"
- * ส่งค่าในฟอร์มชื่อ `name` (ค่าเริ่มต้น "icon")
- */
 export default function IconPicker({ name = "icon", defaultValue = "💻" }: { name?: string; defaultValue?: string }) {
   const [value, setValue] = useState(defaultValue || "💻");
   const inList = ICONS.some((i) => i.icon === value);

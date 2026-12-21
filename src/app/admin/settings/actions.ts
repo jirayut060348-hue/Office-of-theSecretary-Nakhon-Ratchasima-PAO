@@ -12,17 +12,14 @@ export async function saveSettings(formData: FormData): Promise<ActionResult> {
   return runAction(async () => {
     await assertAdmin();
 
-    /** ข้อความจากฟอร์ม: ตัดช่องว่าง, จำกัดความยาว, ว่าง → null */
     const text = (field: string, max: number) => {
       const v = String(formData.get(field) || "").replace(/\r\n/g, "\n").trim();
       if (v.length > max) throw new Error(`ข้อความยาวเกินกำหนด (${max.toLocaleString()} ตัวอักษร)`);
       return v || null;
     };
 
-    // รองรับการวางโค้ด <iframe> ของ Google Maps ทั้งก้อน → ดึงเฉพาะ src
     formData.set("mapEmbedUrl", extractIframeSrc(String(formData.get("mapEmbedUrl") || "")));
 
-    // ธีม: ต้องเป็นธีมที่มีอยู่จริง หรือ "custom" พร้อมรหัสสี #RRGGBB
     const theme = String(formData.get("theme") || DEFAULT_THEME);
     if (theme !== CUSTOM_THEME && !THEME_PRESETS.some((t) => t.id === theme)) throw new Error("ธีมที่เลือกไม่ถูกต้อง");
     const primaryColor = String(formData.get("primaryColor") || "").trim().toLowerCase();
@@ -55,7 +52,6 @@ export async function saveSettings(formData: FormData): Promise<ActionResult> {
       footerCreditEn: text("footerCreditEn", 200),
       privacyPolicy: text("privacyPolicy", 50000),
       termsOfService: text("termsOfService", 50000),
-      // ตัวเลขสถิติ: เก็บเฉพาะแถวที่กรอกครบทั้งตัวเลขและคำอธิบาย
       stats: Array.from({ length: 6 }, (_, i) => ({
         value: String(formData.get(`stat_value_${i}`) || "").trim().slice(0, 20),
         label: String(formData.get(`stat_label_${i}`) || "").trim().slice(0, 60),

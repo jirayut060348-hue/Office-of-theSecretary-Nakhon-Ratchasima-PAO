@@ -1,7 +1,3 @@
-/**
- * การ์ด "กำลังพัฒนา" ใช้ร่วมกันในหน้าหลังบ้านที่ยังไม่ทำ
- * ข่าว (news) คือ template เต็ม — ส่วนอื่นทำตามรูปแบบเดียวกันได้
- */
 export default function Placeholder({ title }: { title: string }) {
   return (
     <div>

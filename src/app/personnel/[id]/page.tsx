@@ -35,13 +35,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 type ChartPerson = { id: string; name: string; position: string | null; photoUrl: string | null };
 
-/** การ์ดคนในผัง: รูปแนวตั้ง + ชื่อ + ตำแหน่ง */
 function ChartCard({ m, big }: { m: ChartPerson; big?: boolean }) {
   return (
     <div className={`flex flex-col items-center text-center ${big ? "w-44 sm:w-52" : "w-36 sm:w-40"}`}>
       <span className="w-full aspect-[3/4] rounded-xl overflow-hidden bg-cream-deep border-4 border-white shadow-md grid place-items-center text-5xl text-brand">
         {m.photoUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
           <img src={m.photoUrl} alt={m.name} className="w-full h-full object-cover" />
         ) : (
           <span aria-hidden>👤</span>
@@ -55,12 +53,6 @@ function ChartCard({ m, big }: { m: ChartPerson; big?: boolean }) {
   );
 }
 
-/**
- * หน้าโปรไฟล์บุคลากร
- * - มีรายชื่อในผังโครงสร้าง → หัวข้อใหญ่ + ผังเป็นชั้น ๆ (ชั้น 1 บนสุด)
- * - ยังไม่มีรายชื่อแต่มีรูปผังแบบเดิม → แสดงรูปผัง
- * - ไม่มีทั้งสองอย่าง → รูปบุคลากรขนาดใหญ่ + ชื่อ/ตำแหน่ง/ฝ่าย
- */
 export default async function PersonProfilePage({ params }: Props) {
   const { id } = await params;
   const [{ lang, t }, p] = await Promise.all([getLayoutData(), getPerson(id)]);
@@ -72,9 +64,6 @@ export default async function PersonProfilePage({ params }: Props) {
   const chart = safeHref(p.structureImageUrl);
   const chartTitle = pick(lang, p.structureTitle, p.structureTitleEn) || t.orgStructure;
 
-  // จัดผัง (รายชื่อเรียงตาม level, sortOrder มาจาก DB แล้ว)
-  // - ไม่ระบุงาน → แถวบนเป็นชั้น ๆ ตาม level (หัวหน้า)
-  // - ระบุงาน → คอลัมน์ละงาน มีหัวข้อชื่องาน คนในงานเรียงลงมา
   const tiers: { level: number; people: ChartPerson[] }[] = [];
   const sections: { key: string; title: string; people: ChartPerson[] }[] = [];
   for (const m of p.structureMembers) {
@@ -109,7 +98,6 @@ export default async function PersonProfilePage({ params }: Props) {
             <div className="mt-8 bg-white/60 rounded-2xl border border-line p-4 sm:p-8">
               {tiers.map((tier, i) => (
                 <div key={tier.level}>
-                  {/* เส้นเชื่อมระหว่างชั้น */}
                   {i > 0 && <div aria-hidden className="mx-auto w-0.5 h-8 bg-slate-300" />}
                   <div className="flex flex-wrap justify-center gap-4 sm:gap-6">
                     {tier.people.map((m) => (
@@ -122,7 +110,6 @@ export default async function PersonProfilePage({ params }: Props) {
               {sections.length > 0 && (
                 <>
                   {tiers.length > 0 && <div aria-hidden className="mx-auto w-0.5 h-8 bg-slate-300" />}
-                  {/* งานละแถว (แนวนอน): หัวข้องาน แล้วรายชื่อเรียงซ้าย → ขวา */}
                   <div className={`space-y-6 ${tiers.length > 0 ? "pt-6 border-t-2 border-slate-300" : ""}`}>
                     {sections.map((s) => (
                       <section key={s.key} className="rounded-2xl bg-cream-light border border-line p-4 sm:p-6">
@@ -146,7 +133,6 @@ export default async function PersonProfilePage({ params }: Props) {
             <h1 className="mt-4 text-center text-2xl sm:text-4xl font-bold text-ink">{chartTitle}</h1>
             <div className="mt-6 bg-white rounded-2xl shadow-sm border border-line p-3 sm:p-6">
               <a href={chart} target="_blank" rel="noopener noreferrer" title={t.orgZoom} className="block cursor-zoom-in">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={chart} alt={chartTitle} className="block w-full h-auto mx-auto rounded-lg" />
               </a>
             </div>
@@ -156,7 +142,6 @@ export default async function PersonProfilePage({ params }: Props) {
           <div className="mt-6 max-w-md mx-auto sp-card p-8 flex flex-col items-center text-center gap-3">
             <span className="w-48 h-48 rounded-full bg-cream-deep border-4 border-brand-soft grid place-items-center overflow-hidden text-7xl text-brand">
               {photo ? (
-                // eslint-disable-next-line @next/next/no-img-element
                 <img src={photo} alt={name} className="w-full h-full object-cover" />
               ) : (
                 <span aria-hidden>👤</span>

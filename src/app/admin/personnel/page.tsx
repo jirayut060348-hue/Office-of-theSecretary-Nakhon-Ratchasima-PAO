@@ -19,7 +19,7 @@ async function getPersonnel() {
 
 export default async function PersonnelListPage() {
   const [list, user] = await Promise.all([getPersonnel(), getCurrentUser()]);
-  const canDelete = isAdmin(user); // สมาชิก: แก้ไขได้อย่างเดียว · ลบ/จัดการผังโครงสร้าง = ADMIN
+  const canDelete = isAdmin(user);
 
   return (
     <div>
@@ -59,7 +59,6 @@ export default async function PersonnelListPage() {
                       className="w-10 h-10 shrink-0 rounded-full overflow-hidden bg-cream-deep border border-line grid place-items-center text-slate-400 hover:ring-2 hover:ring-brand"
                     >
                       {p.photoUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
                         <img src={p.photoUrl} alt="" className="w-full h-full object-cover" />
                       ) : (
                         <span aria-hidden>👤</span>

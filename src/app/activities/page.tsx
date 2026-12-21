@@ -21,7 +21,6 @@ const PAGE_SIZE = 9;
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-/** อ่านตัวเลขจาก query (?page=2) — ไม่ใช่ตัวเลข/อยู่นอกช่วง → undefined */
 function num(v: string | string[] | undefined, min: number, max: number): number | undefined {
   const n = Number(Array.isArray(v) ? v[0] : v);
   return Number.isInteger(n) && n >= min && n <= max ? n : undefined;
@@ -34,7 +33,6 @@ export default async function ActivitiesPage({ searchParams }: { searchParams: S
 
   const where: Prisma.ActivityWhereInput = {
     isActive: true,
-    // ค้นหาได้ทั้งชื่อกิจกรรม (ไทย/อังกฤษ) และสถานที่
     ...(q
       ? {
           OR: [
@@ -69,7 +67,6 @@ export default async function ActivitiesPage({ searchParams }: { searchParams: S
 
   const totalPages = Math.max(1, Math.ceil(result.total / PAGE_SIZE));
 
-  // ลิงก์เปลี่ยนหน้า โดยคงตัวกรองเดิมไว้
   const pageHref = (p: number) => {
     const params = new URLSearchParams();
     if (q) params.set("q", q);
@@ -96,7 +93,6 @@ export default async function ActivitiesPage({ searchParams }: { searchParams: S
           <span className="text-slate-500">{t.activities}</span>
         </nav>
 
-        {/* key: รีเซ็ตค่าในตัวกรองให้ตรงกับ URL เมื่อกดลิงก์ "ดูกิจกรรมทั้งหมด" ฯลฯ */}
         <DateFilter
           key={`-`}
           basePath="/activities"
@@ -135,7 +131,6 @@ export default async function ActivitiesPage({ searchParams }: { searchParams: S
                 <Link key={a.id} href={`/activities/${a.id}`} className="sp-card flex flex-col group">
                   <div className="relative aspect-video bg-slate-100 overflow-hidden">
                     {img ? (
-                      // eslint-disable-next-line @next/next/no-img-element
                       <img src={img} alt={title} loading="lazy" className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
                     ) : (
                       <div className="w-full h-full grid place-items-center text-slate-300 text-sm">{t.noImage}</div>

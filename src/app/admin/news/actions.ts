@@ -9,7 +9,6 @@ import { parseDateInput } from "@/lib/date";
 import { runAction, type ActionResult } from "@/lib/action";
 import { readDepartmentId } from "@/lib/departments";
 
-/** แกลเลอรีจากฟอร์ม (JSON array) — เก็บเฉพาะ URL ที่ปลอดภัย ไม่ซ้ำ สูงสุด 30 รูป */
 function parseGallery(raw: string): string[] {
   try {
     const arr = JSON.parse(raw);
@@ -30,7 +29,6 @@ export async function saveNews(formData: FormData): Promise<ActionResult> {
     const id = String(formData.get("id") || "");
     const gallery = parseGallery(String(formData.get("gallery") || "[]"));
 
-    // วันที่ข่าว — เจ้าหน้าที่/ผู้ดูแลกำหนดเอง (เวลาไทย)
     const dateRaw = String(formData.get("publishedAt") || "").trim();
     if (!dateRaw) throw new Error("กรุณาเลือกวันที่ข่าว");
     const publishedAt = parseDateInput(dateRaw);
@@ -42,7 +40,7 @@ export async function saveNews(formData: FormData): Promise<ActionResult> {
       titleEn: String(formData.get("titleEn") || "").trim() || null,
       content: String(formData.get("content") || "").trim(),
       contentEn: String(formData.get("contentEn") || "").trim() || null,
-      imageUrl: gallery[0] ?? null, // รูปแรก = รูปปก
+      imageUrl: gallery[0] ?? null,
       isActive: formData.get("isActive") === "on",
       departmentId: await readDepartmentId(formData),
     };
@@ -53,7 +51,6 @@ export async function saveNews(formData: FormData): Promise<ActionResult> {
 
     const images = gallery.map((url, idx) => ({ imageUrl: url, sortOrder: idx }));
     if (id) {
-      // ทำใน transaction: แก้ข่าว + แทนที่แกลเลอรีทั้งชุด (พังกลางทางจะไม่ทำให้รูปหาย)
       await prisma.$transaction([
         prisma.news.update({ where: { id }, data }),
         prisma.newsImage.deleteMany({ where: { newsId: id } }),

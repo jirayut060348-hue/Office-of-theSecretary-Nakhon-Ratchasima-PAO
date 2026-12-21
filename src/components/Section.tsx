@@ -12,7 +12,7 @@ export default function Section({
   title: string;
   children: React.ReactNode;
   alt?: boolean;
-  moreHref?: string; // ลิงก์ "ดูทั้งหมด" มุมขวาของหัวข้อ
+  moreHref?: string;
   moreLabel?: string;
 }) {
   return (

@@ -12,7 +12,6 @@ import { assertOwned, resolveDepartmentId } from "@/lib/departments";
 function parseGallery(raw: string): string[] {
   try {
     const arr = JSON.parse(raw);
-    // เก็บเฉพาะ URL ที่ปลอดภัย (http/https หรือ path ภายในเว็บ)
     return Array.isArray(arr)
       ? arr
           .filter((x): x is string => typeof x === "string" && isSafeUrl(x))
@@ -33,7 +32,6 @@ export async function saveActivity(formData: FormData): Promise<ActionResult> {
     const dateRaw = String(formData.get("eventDate") || "").trim();
     const gallery = parseGallery(String(formData.get("gallery") || "[]"));
 
-    // วันที่จัดกิจกรรม — เจ้าหน้าที่/ผู้ดูแลกำหนดเอง (เวลาไทย)
     if (!dateRaw) throw new Error("กรุณาเลือกวันที่จัดกิจกรรม");
     const eventDate = parseDateInput(dateRaw);
     if (!eventDate) throw new Error("วันที่จัดกิจกรรมไม่ถูกต้อง");
@@ -44,7 +42,7 @@ export async function saveActivity(formData: FormData): Promise<ActionResult> {
       description: String(formData.get("description") || "").trim(),
       descriptionEn: String(formData.get("descriptionEn") || "").trim() || null,
       location: String(formData.get("location") || "").trim() || null,
-      imageUrl: gallery[0] ?? null, // รูปแรก = รูปปก
+      imageUrl: gallery[0] ?? null,
       eventDate,
       isActive: formData.get("isActive") === "on",
       departmentId: await resolveDepartmentId(scope, formData),
@@ -54,7 +52,6 @@ export async function saveActivity(formData: FormData): Promise<ActionResult> {
 
     const images = gallery.map((url, idx) => ({ imageUrl: url, sortOrder: idx }));
     if (id) {
-      // ทำใน transaction: แก้กิจกรรม + แทนที่แกลเลอรีทั้งชุด (พังกลางทางจะไม่ทำให้รูปหาย)
       await prisma.$transaction([
         prisma.activity.update({ where: { id }, data }),
         prisma.activityImage.deleteMany({ where: { activityId: id } }),

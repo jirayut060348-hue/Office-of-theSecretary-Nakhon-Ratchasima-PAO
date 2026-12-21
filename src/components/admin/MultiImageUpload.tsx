@@ -5,13 +5,6 @@ import { ACCEPT, MAX_MB, imagesFrom, uploadImage } from "./uploadImage";
 
 type Pending = { key: string; name: string; preview: string };
 
-/**
- * อัปโหลดรูปหลายรูป (แกลเลอรี)
- * - กดเลือกไฟล์ / ลากวางรูป / วาง (Ctrl+V) รูปจากคลิปบอร์ด
- * - เห็นภาพตัวอย่างระหว่างอัปโหลด
- * - เรียงลำดับด้วยปุ่ม ◀ ▶ และกด "ตั้งเป็นปก" ได้ (รูปแรก = รูปปก)
- * - ส่งเข้า Server Action เป็น JSON array ผ่าน <input type="hidden" name={name}>
- */
 export default function MultiImageUpload({
   defaultUrls = [],
   folder = "activities",
@@ -44,7 +37,6 @@ export default function MultiImageUpload({
     setPending((prev) => [...prev, ...items.map((x) => x.p)]);
     setErrors(errs);
 
-    // อัปโหลดพร้อมกันทีละ 3 ไฟล์ แต่เก็บลำดับตามที่เลือก
     const results: (string | null)[] = new Array(items.length).fill(null);
     let next = 0;
     async function worker() {
@@ -84,10 +76,8 @@ export default function MultiImageUpload({
         <span className="text-xs text-slate-400">{urls.length} / {max} รูป</span>
       </div>
 
-      {/* ค่าที่ส่งเข้า Server Action */}
       <input type="hidden" name={name} value={JSON.stringify(urls)} />
 
-      {/* พื้นที่ลากวาง / กดเลือกไฟล์ */}
       <div
         role="button"
         tabIndex={0}
@@ -129,7 +119,6 @@ export default function MultiImageUpload({
         <ul className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3">
           {urls.map((url, i) => (
             <li key={url + i} className="relative rounded-lg border border-slate-200 bg-white overflow-hidden">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={url} alt={`รูปที่ ${i + 1}`} className="w-full aspect-square object-cover" />
               {i === 0 && (
                 <span className="absolute top-1.5 left-1.5 bg-brand text-white text-[11px] font-semibold px-2 py-0.5 rounded-full shadow">
@@ -158,7 +147,6 @@ export default function MultiImageUpload({
           ))}
           {pending.map((p) => (
             <li key={p.key} className="relative rounded-lg border border-slate-200 overflow-hidden">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p.preview} alt="" className="w-full aspect-square object-cover opacity-50" />
               <div className="absolute inset-0 grid place-items-center">
                 <span className="bg-white/90 text-xs text-brand-deep font-medium px-2 py-1 rounded-full shadow animate-pulse">กำลังอัปโหลด...</span>

@@ -24,7 +24,6 @@ export default function UserForm({
 }) {
   const editing = !!user;
   return (
-    // group + has-[...] : แสดงช่อง "ฝ่าย" เฉพาะเมื่อเลือกบทบาทสมาชิกฝ่าย (CSS ล้วน ไม่ต้องใช้ JS)
     <ActionForm action={saveUser} className="group bg-white rounded-xl border border-line shadow-sm p-6 max-w-2xl space-y-4">
       {user && <input type="hidden" name="id" value={user.id} />}
 

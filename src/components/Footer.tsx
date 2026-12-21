@@ -2,7 +2,6 @@ import Link from "next/link";
 import { getLayoutData } from "@/lib/site";
 import { pick } from "@/lib/i18n";
 
-/** ท้ายเว็บ — อ่านชื่อเว็บ/โลโก้/เวลาทำการ/เครดิตจากตั้งค่าเว็บเอง (ใช้ได้ทุกหน้าโดยไม่ต้องส่ง prop) */
 export default async function Footer() {
   const { setting: s, name, nameAlt, logo, lang, t } = await getLayoutData();
   const year = new Date().getFullYear() + (lang === "th" ? 543 : 0);
@@ -23,7 +22,6 @@ export default async function Footer() {
       <div className="h-1 sp-gradient" aria-hidden />
       <div className="max-w-6xl mx-auto px-4 py-10 grid gap-8 md:grid-cols-3">
         <div className="flex items-start gap-3">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={logo} alt="" className="w-14 h-14 rounded-full bg-white object-contain shrink-0" />
           <div>
             <p className="font-semibold text-white leading-snug">{name}</p>

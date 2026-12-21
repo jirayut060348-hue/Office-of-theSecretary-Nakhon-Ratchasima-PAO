@@ -11,7 +11,7 @@ export type Doc = {
   fileUrl: string;
   fileType: string;
   fileSize: string | null;
-  publishedAt: string; // ISO (ส่งเป็น string จาก server)
+  publishedAt: string;
 };
 
 const TYPE_COLOR: Record<string, string> = {

@@ -1,7 +1,6 @@
 import type { Stat } from "@/lib/siteSettings";
 import CountUp from "./CountUp";
 
-/** แถบตัวเลขสถิติใต้ส่วนหัวหน้าแรก (แก้ได้จากหลังบ้าน → ตั้งค่าเว็บ) */
 export default function StatsBar({ stats, label = "ข้อมูลสถิติ" }: { stats: Stat[]; label?: string }) {
   if (!stats.length) return null;
   const cols =

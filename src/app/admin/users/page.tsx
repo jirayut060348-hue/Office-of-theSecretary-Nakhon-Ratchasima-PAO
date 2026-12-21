@@ -31,7 +31,6 @@ export default async function UsersListPage({ searchParams }: { searchParams: Pr
       orderBy: [{ role: "asc" }, { createdAt: "asc" }],
       include: { department: { select: { position: true } } },
     }),
-    // สรุปจำนวนสมาชิกแต่ละฝ่าย
     prisma.personnel.findMany({
       where: { isLead: false },
       orderBy: [{ isActive: "desc" }, { sortOrder: "asc" }],
@@ -53,7 +52,6 @@ export default async function UsersListPage({ searchParams }: { searchParams: Pr
         </Link>
       </div>
 
-      {/* บทบาทแต่ละฝ่าย */}
       <section className="mb-5" aria-label="กรองตามฝ่าย">
         <p className="text-sm text-slate-500 mb-2">สมาชิกแต่ละฝ่าย</p>
         <div className="flex flex-wrap gap-2">

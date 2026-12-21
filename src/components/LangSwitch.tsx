@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { LANGS, LANG_COOKIE, type Lang } from "@/lib/i18n";
 
-/** ปุ่มสลับภาษา TH / EN — จำค่าไว้ใน cookie 1 ปี แล้วโหลดหน้าเดิมใหม่ในภาษาที่เลือก */
 export default function LangSwitch({ lang, label }: { lang: Lang; label: string }) {
   const router = useRouter();
   const [pending, start] = useTransition();

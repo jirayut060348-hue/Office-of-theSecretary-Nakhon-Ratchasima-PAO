@@ -1,6 +1,5 @@
 import { prisma } from "@/lib/prisma";
 
-/** ตัวเลือกของป๊อปอัพประกาศ (ใช้ทั้งฟอร์มหลังบ้านและตอนแสดงผล) */
 export const POPUP_SHOW_ON = [
   { value: "home", label: "หน้าแรกเท่านั้น" },
   { value: "all", label: "ทุกหน้าของเว็บ" },
@@ -20,7 +19,6 @@ export const isFrequency = (v: string): v is PopupFrequency => POPUP_FREQUENCY.s
 
 export type PopupStatus = "live" | "scheduled" | "expired" | "off";
 
-/** สถานะ ณ เวลาปัจจุบัน: กำลังแสดง / ตั้งเวลาไว้ / หมดเวลา / ปิดอยู่ */
 export function popupStatus(p: { isEnabled: boolean; startAt: Date | null; endAt: Date | null }, now = new Date()): PopupStatus {
   if (!p.isEnabled) return "off";
   if (p.endAt && p.endAt <= now) return "expired";
@@ -35,7 +33,6 @@ export const POPUP_STATUS_LABEL: Record<PopupStatus, { text: string; cls: string
   off: { text: "ปิดอยู่", cls: "text-slate-500 bg-slate-100" },
 };
 
-/** ป๊อปอัพที่ควรแสดงตอนนี้ (เปิดอยู่ + อยู่ในช่วงเวลา) เรียงตามลำดับ */
 export async function getActivePopups() {
   const now = new Date();
   try {

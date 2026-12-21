@@ -1,9 +1,3 @@
-/**
- * ธีมสีของเว็บไซต์ — เลือกได้จากหลังบ้าน (ตั้งค่าเว็บ → ธีม)
- * ทุกธีมสร้างจาก "สีหลัก" 1 สี แล้วคำนวณสีเข้ม/อ่อน/พื้นครีม/เส้นขอบให้อัตโนมัติ
- * (ธีมส้มองค์กรใช้ค่าที่ออกแบบไว้เดิมแบบตรงตัว)
- */
-
 export type ThemeVars = {
   brand: string;
   brandDeep: string;
@@ -33,7 +27,6 @@ export const THEME_PRESETS: ThemePreset[] = [
   { id: "slate", name: "เทาเข้ม", nameEn: "Slate", primary: "#475569" },
 ];
 
-/** ค่าเดิมของธีมส้มที่ออกแบบไว้ — ใช้ตรงตัวเพื่อให้หน้าตาเหมือนก่อนมีระบบธีม */
 const ORANGE: ThemeVars = {
   brand: "#e06c12",
   brandDeep: "#b4560c",
@@ -57,7 +50,6 @@ function toRgb(hex: string): [number, number, number] {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
-/** ผสมสี a กับ b ตามสัดส่วน t (0 = a ล้วน, 1 = b ล้วน) */
 function mix(a: string, b: string, t: number): string {
   const [r1, g1, b1] = toRgb(a);
   const [r2, g2, b2] = toRgb(b);
@@ -65,7 +57,6 @@ function mix(a: string, b: string, t: number): string {
   return `#${c(r1, r2)}${c(g1, g2)}${c(b1, b2)}`;
 }
 
-/** สร้างชุดสีทั้งธีมจากสีหลัก 1 สี */
 export function deriveTheme(primary: string): ThemeVars {
   const p = isHexColor(primary) ? primary.toLowerCase() : ORANGE.brand;
   if (p === ORANGE.brand) return ORANGE;
@@ -82,14 +73,12 @@ export function deriveTheme(primary: string): ThemeVars {
   };
 }
 
-/** ธีมที่บันทึกไว้ (id + สีกำหนดเอง) → ชุดสีที่ใช้จริง; id ไม่รู้จัก → ธีมเริ่มต้น */
 export function resolveTheme(themeId?: string | null, customColor?: string | null): ThemeVars {
   if (themeId === CUSTOM_THEME && customColor && isHexColor(customColor)) return deriveTheme(customColor);
   const preset = THEME_PRESETS.find((t) => t.id === themeId) ?? THEME_PRESETS[0];
   return deriveTheme(preset.primary);
 }
 
-/** ชุดสี → CSS variables (ใส่เป็น style ของ <html>) */
 export function themeCssVars(v: ThemeVars): Record<string, string> {
   return {
     "--brand": v.brand,

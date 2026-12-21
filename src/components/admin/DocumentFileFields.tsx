@@ -6,7 +6,6 @@ import FileUpload from "./FileUpload";
 const input =
   "w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand";
 
-/** ส่วนไฟล์ของฟอร์มเอกสาร: อัปโหลดแล้วกรอก URL / ประเภท / ขนาด ให้อัตโนมัติ (แก้เองต่อได้) */
 export default function DocumentFileFields({
   fileUrl,
   fileType,

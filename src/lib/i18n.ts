@@ -1,9 +1,3 @@
-/**
- * ข้อความหน้าเว็บสาธารณะ 2 ภาษา (ไทย / อังกฤษ)
- * - ภาษาเริ่มต้น + การแสดงปุ่มสลับภาษา ตั้งได้จากหลังบ้าน → ตั้งค่าเว็บ → ภาษา
- * - เนื้อหาจากฐานข้อมูลใช้ฟิลด์ *En เมื่อเลือกภาษาอังกฤษ (ว่าง → ใช้ภาษาไทยแทน)
- * ไฟล์นี้ใช้ได้ทั้งฝั่ง server และ client
- */
 import { TH_TZ } from "./date";
 
 export type Lang = "th" | "en";
@@ -15,7 +9,6 @@ export function isLang(v: unknown): v is Lang {
 }
 
 const th = {
-  // ทั่วไป
   home: "หน้าหลัก",
   homeMenu: "หน้าแรก",
   detail: "รายละเอียด",
@@ -32,20 +25,17 @@ const th = {
   found: "พบ",
   searchResult: "ผลการค้นหา",
   keyword: "คำค้น",
-  // เมนู / ส่วนหัว
   mainMenu: "เมนูหลัก",
   openMenu: "เปิดเมนู",
   closeMenu: "ปิดเมนู",
   login: "เข้าสู่ระบบ",
   loginStaff: "เข้าสู่ระบบ (เจ้าหน้าที่)",
   language: "ภาษา",
-  // hero
   welcome: "ยินดีต้อนรับสู่เว็บไซต์",
   useOnline: "ใช้บริการออนไลน์",
   latestNews: "ข่าวล่าสุด",
   quickLinks: "ทางลัดบริการ",
   stats: "ข้อมูลสถิติ",
-  // หมวด
   news: "ข่าวประชาสัมพันธ์",
   newsLatest: "ข่าวประชาสัมพันธ์ล่าสุด",
   newsAll: "ดูข่าวทั้งหมด",
@@ -132,7 +122,6 @@ const th = {
   mapTitle: "แผนที่สำนักปลัด อบจ.นครราชสีมา",
   mapHint: "ดูตำแหน่งที่ตั้งของสำนักงานบน Google Maps",
   mapOpen: "เปิดแผนที่",
-  // ท้ายเว็บ
   footerLinks: "ลิงก์ท้ายเว็บ",
   quickMenu: "เมนูลัด",
   rightsReserved: "สงวนลิขสิทธิ์",
@@ -140,7 +129,6 @@ const th = {
   terms: "เงื่อนไขการใช้งาน",
   adminLogin: "เข้าสู่ระบบจัดการ",
   updatedAt: "ปรับปรุงล่าสุด",
-  // ตัวกรองวันที่
   filterDay: "วัน",
   filterMonth: "เดือน",
   filterYear: "ปี (พ.ศ.)",
@@ -154,7 +142,6 @@ const th = {
   filterInMonth: "เดือน",
   filterInYear: "ปี",
   dbOffline: "ยังเชื่อมต่อฐานข้อมูลไม่ได้ — กำลังแสดงข้อมูลตัวอย่าง",
-  // ป๊อปอัพประกาศ
   popupLabel: "ประกาศ",
   popupClose: "ปิด",
   popupDontShow: "ไม่ต้องแสดงอีกวันนี้",
@@ -316,19 +303,16 @@ export const EN_MONTHS = [
   "July", "August", "September", "October", "November", "December",
 ];
 
-/** ชื่อเดือน (1–12) ตามภาษา */
 export function monthNames(lang: Lang): string[] {
   return lang === "en"
     ? EN_MONTHS
     : ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
 }
 
-/** ปีสำหรับแสดงผล: ไทย = พ.ศ., อังกฤษ = ค.ศ. */
 export function displayYear(year: number, lang: Lang): number {
   return lang === "en" ? year : year + 543;
 }
 
-/** แสดงวันที่ตามภาษา (เวลาไทยเสมอ) — ไทย: "2 ธันวาคม 2569" / อังกฤษ: "2 December 2026" */
 export function formatDate(d: Date | string | null | undefined, lang: Lang, style: "long" | "medium" = "long"): string {
   if (!d) return "";
   try {
@@ -338,19 +322,17 @@ export function formatDate(d: Date | string | null | undefined, lang: Lang, styl
   }
 }
 
-/** ข้อความสรุปตัวกรองวันที่ เช่น "วันที่ 2 ธันวาคม 2569" / "on 2 December 2026" (y = ปี ค.ศ.) */
 export function filterText(lang: Lang, y?: number, m?: number, d?: number): string {
   if (!y) return "";
   const t = DICTS[lang];
   const yr = displayYear(y, lang);
   const mn = m ? monthNames(lang)[m - 1] : "";
-  const sep = lang === "th" ? "" : " "; // ไทย: "เดือนธันวาคม" / อังกฤษ: "in December"
+  const sep = lang === "th" ? "" : " ";
   if (m && d) return `${t.filterOnDay} ${d} ${mn} ${yr}`;
   if (m) return `${t.filterInMonth}${sep}${mn} ${yr}`;
   return `${t.filterInYear} ${yr}`;
 }
 
-/** เลือกข้อความตามภาษา: ภาษาอังกฤษว่าง → ใช้ภาษาไทย */
 export function pick(lang: Lang, thText: string, enText?: string | null): string;
 export function pick(lang: Lang, thText: string | null | undefined, enText?: string | null): string | null | undefined;
 export function pick(lang: Lang, thText: string | null | undefined, enText?: string | null) {

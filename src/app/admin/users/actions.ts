@@ -30,7 +30,6 @@ async function saveUserImpl(formData: FormData) {
   const password = String(formData.get("password") || "");
   const isActive = formData.get("isActive") === "on";
 
-  // สมาชิกฝ่ายต้องมีฝ่าย · บทบาทอื่นไม่ผูกฝ่าย (ล้างค่าทิ้ง)
   let departmentId: string | null = null;
   if (role === "MEMBER") {
     departmentId = await readDepartmentId(formData);
@@ -45,14 +44,12 @@ async function saveUserImpl(formData: FormData) {
   if (!email) throw new Error("กรุณากรอกอีเมล");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("รูปแบบอีเมลไม่ถูกต้อง");
 
-  // กันชื่อผู้ใช้/อีเมลซ้ำ (กับผู้ใช้คนอื่น)
   const dupUser = await prisma.user.findUnique({ where: { username } });
   if (dupUser && dupUser.id !== id) throw new Error("ชื่อผู้ใช้นี้ถูกใช้แล้ว");
   const dup = await prisma.user.findUnique({ where: { email } });
   if (dup && dup.id !== id) throw new Error("อีเมลนี้ถูกใช้แล้ว");
 
   if (id) {
-    // แก้ไข — ถ้าลดสิทธิ์/ปิดการใช้งาน ADMIN คนสุดท้าย ต้องกัน
     const target = await prisma.user.findUnique({ where: { id } });
     if (!target) throw new Error("ไม่พบสมาชิก");
     const losingAdmin = target.role === "ADMIN" && (role !== "ADMIN" || !isActive);
@@ -79,7 +76,6 @@ async function saveUserImpl(formData: FormData) {
     }
     await prisma.user.update({ where: { id }, data });
   } else {
-    // สร้างใหม่ — ต้องมีรหัสผ่าน
     if (!password || password.length < 6)
       throw new Error("กรุณากำหนดรหัสผ่าน (อย่างน้อย 6 ตัวอักษร)");
     const passwordHash = await bcrypt.hash(password, 10);
@@ -97,14 +93,11 @@ async function deleteUserImpl(formData: FormData) {
   const id = String(formData.get("id") || "");
   if (!id) return;
 
-  // ลบตัวเองไม่ได้
   if (id === me.id) throw new Error("ลบบัญชีของตัวเองไม่ได้");
 
   const target = await prisma.user.findUnique({ where: { id } });
   if (!target) return;
 
-  // ลบ ADMIN ที่เปิดใช้งานคนสุดท้ายไม่ได้
-  // (นับเฉพาะ ADMIN ที่ isActive — ADMIN ที่ถูกปิดอยู่ล็อกอินไม่ได้ จึงไม่นับ)
   if (target.role === "ADMIN" && target.isActive) {
     const otherActiveAdmins = await prisma.user.count({
       where: { role: "ADMIN", isActive: true, id: { not: id } },

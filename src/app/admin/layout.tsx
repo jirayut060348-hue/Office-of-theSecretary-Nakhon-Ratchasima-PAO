@@ -11,7 +11,6 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  // อ่านผู้ใช้จาก DB — ถูกปิด/ลบ → เด้งไป /login, สิทธิ์ใช้ค่าล่าสุดเสมอ
   const user = await requireUserPage();
   const { logo } = await getLayoutData();
 
@@ -39,7 +38,6 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         logo={logo}
       />
 
-      {/* เนื้อหา */}
       <div className="flex-1 min-w-0 flex flex-col pt-14 lg:pt-0">
         <header className="hidden lg:flex bg-white border-b border-line px-8 py-3 items-center justify-between">
           <span className="text-sm text-slate-500">

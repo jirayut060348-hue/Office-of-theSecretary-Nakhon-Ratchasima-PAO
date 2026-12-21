@@ -3,12 +3,6 @@
 import { useRef, useState } from "react";
 import { ACCEPT, MAX_MB, imagesFrom, uploadImage } from "./uploadImage";
 
-/**
- * อัปโหลดรูปเดียว (รูปบุคลากร โลโก้ ไอคอน ฯลฯ)
- * - กดเลือกไฟล์ / ลากวาง / วางจากคลิปบอร์ด (Ctrl+V)
- * - มีปุ่ม "เปลี่ยนรูป" และ "ลบรูป"
- * - allowUrl: วาง URL รูปจากเว็บอื่น / path ในเว็บ (เช่น /logo.png) แทนการอัปโหลดได้
- */
 export default function ImageUpload({
   defaultUrl,
   folder = "news",
@@ -24,7 +18,7 @@ export default function ImageUpload({
   label?: string;
   allowUrl?: boolean;
   hint?: string;
-  previewClass?: string; // ขนาดกล่องตัวอย่าง เช่น รูปส่วนหัวใช้แบบกว้าง
+  previewClass?: string;
 }) {
   const [url, setUrl] = useState(defaultUrl || "");
   const [preview, setPreview] = useState("");
@@ -54,7 +48,6 @@ export default function ImageUpload({
   return (
     <div data-uploading={uploading ? "true" : undefined} onPaste={(e) => addFile(imagesFrom(e.clipboardData?.files)[0])}>
       <label className="block text-sm text-slate-600 mb-1">{label}</label>
-      {/* ค่าที่ส่งเข้า Server Action */}
       <input type="hidden" name={name} value={url} />
 
       <div
@@ -72,7 +65,6 @@ export default function ImageUpload({
           aria-label={shown ? "เปลี่ยนรูป" : "เลือกรูป"}
         >
           {shown ? (
-            // eslint-disable-next-line @next/next/no-img-element
             <img src={shown} alt="ตัวอย่างรูป" className={`w-full h-full object-contain ${uploading ? "opacity-50" : ""}`} />
           ) : (
             <span className="text-4xl text-slate-300" aria-hidden>🖼️</span>

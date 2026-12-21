@@ -2,10 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 
-/**
- * ตัวเลขวิ่งจาก 0 ขึ้นไปถึงค่าจริงเมื่อเลื่อนจอมาถึง เช่น "1,250+" หรือ "32 อำเภอ"
- * ถ้าข้อความไม่ได้ขึ้นต้นด้วยตัวเลข → แสดงตามเดิม (เซิร์ฟเวอร์ส่งค่าจริงมาก่อนเสมอ)
- */
 export default function CountUp({ value, duration = 1400 }: { value: string; duration?: number }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [text, setText] = useState(value);
@@ -37,7 +33,7 @@ export default function CountUp({ value, duration = 1400 }: { value: string; dur
         const start = performance.now();
         const tick = (now: number) => {
           const p = Math.min((now - start) / duration, 1);
-          const eased = 1 - Math.pow(1 - p, 3); // เร็วตอนต้น ช้าลงตอนจบ
+          const eased = 1 - Math.pow(1 - p, 3);
           setText(p < 1 ? fmt(Number((target * eased).toFixed(decimals))) : value);
           if (p < 1) raf = requestAnimationFrame(tick);
         };

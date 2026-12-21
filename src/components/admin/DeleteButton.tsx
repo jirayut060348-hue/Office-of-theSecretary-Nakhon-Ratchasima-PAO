@@ -3,10 +3,6 @@
 import { useTransition } from "react";
 import type { ActionResult } from "@/lib/action";
 
-/**
- * ปุ่มลบ: ถามยืนยันก่อน → เรียก Server Action → ถ้าลบไม่ได้ แจ้งเหตุผล
- * (เช่น "ลบผู้ดูแลระบบคนสุดท้ายไม่ได้") แทนการเด้งไปหน้า error
- */
 export default function DeleteButton({
   action,
   id,
@@ -14,7 +10,7 @@ export default function DeleteButton({
 }: {
   action: (formData: FormData) => Promise<ActionResult>;
   id: string;
-  label?: string; // ชื่อรายการ แสดงในกล่องยืนยัน
+  label?: string;
 }) {
   const [pending, startTransition] = useTransition();
 
