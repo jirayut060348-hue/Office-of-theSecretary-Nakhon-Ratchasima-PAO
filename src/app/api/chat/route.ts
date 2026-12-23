@@ -5,8 +5,13 @@ import { getSiteSetting } from "@/lib/siteSettings";
 import { pick, formatDate, type Lang } from "@/lib/i18n";
 import { safeHref } from "@/lib/url";
 import { deptName, deptNameEn } from "@/lib/departments";
+import { rateLimit, clientIp } from "@/lib/rateLimit";
 
 export const dynamic = "force-dynamic";
+
+const RATE_LIMIT = 30;
+const RATE_WINDOW_MS = 60 * 1000;
+const MAX_BODY_BYTES = 10 * 1024;
 
 type Link = { label: string; href: string; external?: boolean };
 export type ChatReply = { text: string; links?: Link[]; chips?: string[] };
@@ -31,6 +36,7 @@ const T = {
     found: (n: number) => `พบ ${n} รายการที่เกี่ยวข้องครับ`,
     notFound: "ขออภัยครับ ไม่พบข้อมูลที่ตรงกับคำค้น ลองใช้คำอื่น หรือเลือกหัวข้อด้านล่างครับ",
     tooLong: "ข้อความยาวเกินไปครับ ลองพิมพ์ให้สั้นลงนะครับ",
+    busy: "มีการใช้งานถี่เกินไป กรุณารอสักครู่แล้วลองใหม่อีกครั้งครับ",
     all: "ดูทั้งหมด",
     phone: "โทร",
     email: "อีเมล",
@@ -56,6 +62,7 @@ const T = {
     found: (n: number) => `Found ${n} related item(s).`,
     notFound: "Sorry, nothing matched. Try other words or pick a topic below.",
     tooLong: "Your message is too long — please shorten it.",
+    busy: "Too many requests. Please wait a moment and try again.",
     all: "See all",
     phone: "Phone",
     email: "Email",
@@ -267,6 +274,20 @@ export async function POST(req: Request) {
   let lang: Lang = "th";
   try {
     lang = await getLang();
+
+    const rl = rateLimit(`chat:${clientIp(req.headers)}`, RATE_LIMIT, RATE_WINDOW_MS);
+    if (!rl.ok) {
+      return NextResponse.json({ text: T[lang].busy, chips: T[lang].chips } satisfies ChatReply, {
+        status: 429,
+        headers: { "Retry-After": String(rl.retryAfter) },
+      });
+    }
+
+    const len = Number(req.headers.get("content-length") || 0);
+    if (len > MAX_BODY_BYTES) {
+      return NextResponse.json({ text: T[lang].tooLong, chips: T[lang].chips } satisfies ChatReply, { status: 413 });
+    }
+
     const body = (await req.json().catch(() => ({}))) as { message?: unknown };
     const q = typeof body.message === "string" ? body.message.trim() : "";
     if (!q) return NextResponse.json({ text: T[lang].hello, chips: T[lang].chips } satisfies ChatReply);
