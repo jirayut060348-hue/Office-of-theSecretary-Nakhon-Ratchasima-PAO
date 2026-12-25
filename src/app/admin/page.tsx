@@ -202,12 +202,12 @@ export default async function AdminDashboard() {
         </div>
       </section>
 
-      <section className="grid lg:grid-cols-2 gap-6">
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {[
           { title: "ข่าวที่แก้ไขล่าสุด", all: "/admin/news", rows: latestNews.map((n) => ({ id: n.id, title: n.title, date: n.publishedAt, on: n.isActive, href: `/admin/news/${n.id}` })) },
           { title: "กิจกรรมที่แก้ไขล่าสุด", all: "/admin/activities", rows: latestActivities.map((a) => ({ id: a.id, title: a.title, date: a.eventDate, on: a.isActive, href: `/admin/activities/${a.id}` })) },
         ].map((box) => (
-          <div key={box.title} className="bg-white rounded-xl border border-line shadow-sm">
+          <div key={box.title} className="min-w-0 bg-white rounded-xl border border-line shadow-sm">
             <div className="flex items-center justify-between px-5 py-3 border-b border-cream-deep">
               <h2 className="font-semibold text-slate-800">{box.title}</h2>
               <Link href={box.all} className="text-sm text-brand-deep hover:underline">ดูทั้งหมด →</Link>
