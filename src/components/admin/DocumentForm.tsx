@@ -5,6 +5,7 @@ import DocumentFileFields from "./DocumentFileFields";
 import DepartmentSelect from "./DepartmentSelect";
 import ComboBox from "./ComboBox";
 import { prisma } from "@/lib/prisma";
+import { toDateInput } from "@/lib/date";
 
 type Document = {
   id: string;
@@ -25,10 +26,6 @@ const input =
 
 const CATEGORIES = ["แผนงาน", "รายงาน", "แบบฟอร์ม", "จัดซื้อจัดจ้าง", "คู่มือ", "ข้อบัญญัติ"];
 
-function toDateInput(d: Date | null) {
-  if (!d) return "";
-  return new Date(d).toISOString().slice(0, 10);
-}
 
 async function getCategories(): Promise<string[]> {
   try {

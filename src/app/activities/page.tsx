@@ -94,7 +94,7 @@ export default async function ActivitiesPage({ searchParams }: { searchParams: S
         </nav>
 
         <DateFilter
-          key={`-`}
+          key={q}
           basePath="/activities"
           searchLabel={t.activitiesSearch}
           ariaLabel={t.activitiesSearchAria}

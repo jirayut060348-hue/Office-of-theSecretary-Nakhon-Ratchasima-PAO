@@ -93,7 +93,7 @@ export default async function NewsListPage({ searchParams }: { searchParams: Sea
         </nav>
 
         <DateFilter
-          key={`-`}
+          key={q}
           basePath="/news"
           searchLabel={t.newsSearch}
           ariaLabel={t.newsSearchAria}

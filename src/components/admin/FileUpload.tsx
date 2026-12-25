@@ -11,6 +11,14 @@ function sizeText(bytes: number) {
   return bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
 
+function safeDecode(s: string) {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return s;
+  }
+}
+
 export default function FileUpload({
   defaultUrl,
   direct,
@@ -62,7 +70,7 @@ export default function FileUpload({
   }
 
   const pick = () => inputRef.current?.click();
-  const fileName = url ? decodeURIComponent(url.split("/").pop() || "") : "";
+  const fileName = url ? safeDecode(url.split("/").pop() || "") : "";
 
   return (
     <div data-uploading={busy ? "true" : undefined}>

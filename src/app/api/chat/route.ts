@@ -122,7 +122,23 @@ async function reply(q: string, lang: Lang): Promise<ChatReply> {
     return { text: L.dept, links: [{ label: dept.name, href: `/departments/${dept.id}` }, { label: `👥 ${lang === "en" ? "Personnel structure" : "โครงสร้างบุคลากร"}`, href: `/personnel/${dept.id}` }], chips };
   }
 
-  switch (detectIntent(q)) {
+  const intent = detectIntent(q);
+  if (intent === "news" || intent === "activities") {
+    const term = searchTerm(q);
+    const words = INTENTS.find((it) => it.key === intent)!.words;
+    const rest = words
+      .reduce((s, w) => (/^[a-z]/.test(w) ? s.replace(new RegExp(`\\S*${w}\\S*`, "g"), " ") : s.split(w).join(" ")), term.toLowerCase())
+      .replace(GENERIC_WORDS, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (rest.length >= 2) {
+      const full = await findContent(term, lang);
+      const hits = full.length ? full : await findContent(rest, lang);
+      if (hits.length) return { text: L.found(hits.length), links: hits, chips };
+    }
+  }
+
+  switch (intent) {
     case "hello":
       return { text: L.hello, chips };
     case "thanks":
@@ -248,26 +264,32 @@ async function reply(q: string, lang: Lang): Promise<ChatReply> {
 
   const term = searchTerm(q);
   if (term.length >= 2) {
-    const like = (field: string) => ({ [field]: { contains: term, mode: "insensitive" as const } });
-    const [news, acts, docs, svcs] = await Promise.all([
-      prisma.news.findMany({ where: { isActive: true, OR: [like("title"), like("titleEn")] }, orderBy: { publishedAt: "desc" }, take: 3 }),
-      prisma.activity.findMany({ where: { isActive: true, OR: [like("title"), like("titleEn")] }, orderBy: { createdAt: "desc" }, take: 3 }),
-      prisma.document.findMany({ where: { isActive: true, OR: [like("title"), like("titleEn")] }, orderBy: { publishedAt: "desc" }, take: 3 }),
-      prisma.eService.findMany({ where: { isActive: true, OR: [like("title"), like("titleEn"), like("description")] }, take: 3 }),
-    ]);
-    const links: Link[] = [
-      ...svcs.map((e) => {
-        const href = safeHref(e.serviceUrl);
-        const ok = !!href && href !== "#";
-        return { label: `${e.icon} ${pick(lang, e.title, e.titleEn)}`, href: ok ? href! : "/eservice", external: ok && /^https?:/i.test(href!) };
-      }),
-      ...news.map((n) => ({ label: `📰 ${pick(lang, n.title, n.titleEn)}`, href: `/news/${n.id}` })),
-      ...acts.map((a) => ({ label: `📷 ${pick(lang, a.title, a.titleEn)}`, href: `/activities/${a.id}` })),
-      ...docs.map((d) => ({ label: `📄 ${pick(lang, d.title, d.titleEn)}`, href: safeHref(d.fileUrl) ?? "/documents", external: true })),
-    ];
+    const links = await findContent(term, lang);
     if (links.length) return { text: L.found(links.length), links, chips };
   }
   return { text: L.notFound, chips };
+}
+
+const GENERIC_WORDS = /(ล่าสุด|ทั้งหมด|อัปเดต|อัพเดท|\blatest\b|\brecent\b|\bupdates?\b|\ball\b)/gi;
+
+async function findContent(term: string, lang: Lang): Promise<Link[]> {
+  const like = (field: string) => ({ [field]: { contains: term, mode: "insensitive" as const } });
+  const [news, acts, docs, svcs] = await Promise.all([
+    prisma.news.findMany({ where: { isActive: true, OR: [like("title"), like("titleEn")] }, orderBy: { publishedAt: "desc" }, take: 3 }),
+    prisma.activity.findMany({ where: { isActive: true, OR: [like("title"), like("titleEn")] }, orderBy: { createdAt: "desc" }, take: 3 }),
+    prisma.document.findMany({ where: { isActive: true, OR: [like("title"), like("titleEn")] }, orderBy: { publishedAt: "desc" }, take: 3 }),
+    prisma.eService.findMany({ where: { isActive: true, OR: [like("title"), like("titleEn"), like("description")] }, take: 3 }),
+  ]);
+  return [
+    ...svcs.map((e) => {
+      const href = safeHref(e.serviceUrl);
+      const ok = !!href && href !== "#";
+      return { label: `${e.icon} ${pick(lang, e.title, e.titleEn)}`, href: ok ? href! : "/eservice", external: ok && /^https?:/i.test(href!) };
+    }),
+    ...news.map((n) => ({ label: `📰 ${pick(lang, n.title, n.titleEn)}`, href: `/news/${n.id}` })),
+    ...acts.map((a) => ({ label: `📷 ${pick(lang, a.title, a.titleEn)}`, href: `/activities/${a.id}` })),
+    ...docs.map((d) => ({ label: `📄 ${pick(lang, d.title, d.titleEn)}`, href: safeHref(d.fileUrl) ?? "/documents", external: true })),
+  ];
 }
 
 export async function POST(req: Request) {
